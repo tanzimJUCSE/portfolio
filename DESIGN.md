@@ -249,7 +249,7 @@ Where the depth lives:
 - `/research/`: theme write-ups with figures, summaries and paper lists. This is the only place
   where written descriptions of the work appear.
 - `/publications/`: the full bibliography with venue tags, patents and venues. No summaries.
-- `/updates/`: every update, grouped by year, with an RSS feed at `/updates/rss.xml`.
+- `/updates/`: every update, grouped by year. There is no RSS feed (removed at the owner's request).
 - `/experience/`: the full biography, skills, positions, education, reviewing and talks.
 
 Do not add a section to the home page. If something new deserves the home page, it replaces something
@@ -273,7 +273,7 @@ or becomes an update.
 | **Section** | Hanging label in the margin column, content in columns 4–12. One ink rule on top, with a short green bar above the label. |
 | **Ledger** | Big coloured numbers, one colour per entry (papers blue, patents rose, awards orange), each under a 4px bar of the same colour. Label beside the number, then one fact per line with the key words in bold. Three columns on desktop, stacked on a phone. Facts only: numbers, venues, award names. No adjectives. |
 | **Tag** | A small label with a tinted background: blue for a venue, orange for its impact factor or CORE rank, green for "First author", grey for a status. Venue and standing are joined as one two-part tag (`VenueTag`). 3px radius, sans 650. |
-| **Icon** | Font Awesome Free icons (CC BY 4.0) in front of contact and profile links, the CV button and the RSS link. Icons take the green. They accompany a text label and never replace it. |
+| **Icon** | Font Awesome Free icons (CC BY 4.0) in front of contact and profile links and the CV button. Icons take the green. They accompany a text label and never replace it. |
 | **Button** | One solid green button style, used only for the CV. |
 | **Feed** (updates) | One line per item: short month and year in sans, then the news in STIX with key names in bold, then an optional link named for its destination. Bold comes from `**double asterisks**` in the data; a bolded venue name turns blue automatically. |
 | **Pick** (selected work) | Thumbnail of a real figure on a white plate, short name as a large heading, venue tag and "First author" tag beside it, the paper's own title, links. The thumbnail opens the full figure. |

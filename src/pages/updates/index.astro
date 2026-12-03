@@ -1,5 +1,5 @@
 ---
-/* The update centre: every news item, grouped by year, with an RSS feed. */
+/* The update centre: every news item, grouped by year. */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Feed from '../../components/Feed.astro';
 import { page, news, readDate } from '../../lib/content';
@@ -22,7 +22,6 @@ for (const item of news) {
     <div class="col-read">
       {meta.intro && <p class="page-head__intro">{meta.intro}</p>}
       <p class="page-head__links">
-        <a class="link" href="/updates/rss.xml">RSS feed</a>
         <a class="link" href="/publications/">Publications</a>
         <a class="link" href="/experience/#talks-title">Talks</a>
       </p>

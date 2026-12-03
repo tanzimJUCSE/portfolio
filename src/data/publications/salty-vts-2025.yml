@@ -15,7 +15,7 @@ coreRank: A
 featured: true
 order: 2
 brief: >-
-  A graph neural network with explainable-AI post-processing that detects hardware Trojans at 98%
+  A graph neural network with Explainable-AI post-processing that detects hardware Trojans at 98%
   true-positive and true-negative rates.
 figure: /media/research/salty-framework.webp
 figureAlt: >-
@@ -24,5 +24,5 @@ figureAlt: >-
   features to refine which wires are predicted as Trojan wires.
 summary: >-
   Detects hardware Trojans with a graph neural network that uses a jumping-knowledge mechanism, then
-  refines its predictions with explainable AI to cut false alerts. It reaches 98% true-positive and
+  refines its predictions with Explainable AI to cut false alerts. It reaches 98% true-positive and
   true-negative rates across a large set of standard benchmarks.

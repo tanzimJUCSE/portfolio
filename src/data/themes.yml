@@ -5,7 +5,7 @@
   summary: >-
     Chips are designed and manufactured across a global supply chain, where designs can be reverse
     engineered, cloned, or modified with hardware Trojans. This work uses graph learning and
-    explainable AI to find those weaknesses in gate-level designs, and to report which structures led
+    Explainable AI to find those weaknesses in gate-level designs, and to report which structures led
     to each decision so that engineers can act on it.
   figure: /media/research/salty-framework.webp
   figureAlt: >-
@@ -24,7 +24,7 @@
   summary: >-
     Power and timing side channels let an attacker infer secrets, such as encryption keys, from how a
     device or program behaves. This work locates that leakage and repairs it: inserting masking
-    guided by explainable AI, generating Boolean masking gadgets with large language models, and
+    guided by Explainable AI, generating Boolean masking gadgets with large language models, and
     fixing timing imbalances in software using measurements from the device it will run on.
   figure: /media/research/polaris-tvla.webp
   figureAlt: >-

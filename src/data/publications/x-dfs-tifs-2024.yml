@@ -19,10 +19,10 @@ brief: >-
 figure: /media/research/xdfs-overview.webp
 figureAlt: >-
   Flow diagram of X-DFS in three stages. Knowledge extraction applies random design-for-security
-  decisions and identifies the good and bad ones. Data-driven learning trains an explainable model.
+  decisions and identifies the good and bad ones. Data-driven learning trains an Explainable model.
   Rule extraction turns the model into rules that are used to lock a target design.
 summary: >-
   Design-for-security defenses such as logic locking and masking are usually built by hand and are
-  hard to interpret. X-DFS uses explainable AI to explore the design-for-security solution space and
+  hard to interpret. X-DFS uses Explainable AI to explore the design-for-security solution space and
   gives a human-understandable rationale for each decision, evaluated against the reverse-engineering
   attacks SAIL, SWEEP, and OMLA.

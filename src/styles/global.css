@@ -704,13 +704,6 @@ time,
   font-size: 1.05em;
 }
 
-.iconlink--quiet {
-  margin-left: var(--s-4);
-  color: var(--ink-2);
-  font-family: var(--sans);
-  font-size: var(--t-xs);
-}
-
 /* The one solid button on the site: the CV. */
 .btn {
   display: inline-flex;

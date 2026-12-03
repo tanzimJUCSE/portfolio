@@ -238,7 +238,7 @@ content:
         description: >-
           One short line, e.g. "Presented **MAGE** at **IEEE CARS 2026**." Wrap the names that
           matter in **double asterisks** to bold them. The newest six show on the homepage; all of
-          them show on the Updates page and in the RSS feed.
+          them show on the Updates page.
       - name: link
         label: Link
         type: string

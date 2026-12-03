@@ -13,14 +13,14 @@ coreRank: A*
 featured: true
 order: 1
 brief: >-
-  Masking guided by explainable AI that reduces power side-channel leakage, outperforming prior
+  Masking guided by Explainable AI that reduces power side-channel leakage, outperforming prior
   mitigation in leakage reduction, execution time, and overhead.
 figure: /media/research/polaris-tvla.webp
 figureAlt: >-
   Scatter plot of TVLA leakage per gate for the des3 design. Before masking, many gates sit above
   the leakage threshold of 4.5. After masking with POLARIS, nearly all fall below it.
 summary: >-
-  Mitigates power side-channel leakage with masking guided by explainable AI. An unsupervised process
+  Mitigates power side-channel leakage with masking guided by Explainable AI. An unsupervised process
   builds a tailored training set, and the trained model decides where masking goes. It outperforms
   state-of-the-art mitigation such as VALIANT in leakage reduction, execution time, and overhead on
   large designs.

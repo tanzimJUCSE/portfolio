@@ -10,7 +10,7 @@ email: tanzim.mahfuz@maine.edu
 showPhone: false
 photo: /media/profile.jpg
 cv: /media/Tanzim_Mahfuz_CV.pdf
-tagline: I build **explainable AI** for **hardware security**, and study the
+tagline: I build **Explainable AI** for **hardware security**, and study the
   security and safety of AI systems themselves.
 intro: ""
 highlights:
@@ -35,12 +35,12 @@ highlights:
 availability: Open to internships, full-time roles, and research collaborations.
 bio: |
   I am a Ph.D. candidate in Electrical and Computer Engineering at the
-  University of Maine, where my research focuses on building explainable,
-  trustworthy, and resilient AI systems for complex real-world problems. During
+  University of Maine, where my research focuses on building Explainable,
+  Trustworthy, and resilient AI systems for complex real-world problems. During
   my Ph.D., I have worked across hardware security, AI security, digital design
   automation, computer vision, and agentic AI, developing complete research
   pipelines from problem formulation and data generation to model design,
-  implementation, evaluation, and publication. I led X-DFS, an explainable AI
+  implementation, evaluation, and publication. I led X-DFS, an Explainable AI
   framework for security-aware design-space exploration published in IEEE TIFS,
   and POLARIS, a machine learning framework for power side-channel mitigation
   published at DAC. I also co-developed DASH, a differentiable adversarial
@@ -52,7 +52,7 @@ bio: |
   Alongside my publications, I am a co-inventor on three provisional patent
   applications. Two involve generative and agentic AI for semiconductor design:
   one focuses on generative AI-based leakage-aware secure hardware
-  transformations, and the other introduces an explainable multi-agent framework
+  transformations, and the other introduces an Explainable multi-agent framework
   for evaluating cross-PDK migration difficulty across multiple technical
   domains, now under a licensing option agreement with IN2FAB Technology. The
   third covers measuring harm amplification in multi-agent LLM systems. These
@@ -129,7 +129,7 @@ links:
     url: https://tinyurl.com/webscience96
     icon: globe
 seoDescription: Tanzim Mahfuz is a Ph.D. candidate in Electrical and Computer
-  Engineering at the University of Maine. He uses explainable and agentic AI to
+  Engineering at the University of Maine. He uses Explainable and agentic AI to
   secure the semiconductor supply chain — hardware Trojan detection,
   side-channel mitigation, and design-for-security — and researches the security
   of AI systems themselves.
@@ -138,7 +138,7 @@ keywords:
   - AI for hardware security
   - security of AI
   - semiconductor supply chain security
-  - explainable AI
+  - Explainable AI
   - hardware Trojan detection
   - logic locking
   - side-channel analysis
