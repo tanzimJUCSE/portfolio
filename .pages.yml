@@ -155,9 +155,10 @@ content:
             options:
               values:
                 - { name: scholar, label: Google Scholar }
+                - { name: orcid, label: ORCID }
                 - { name: linkedin, label: LinkedIn }
                 - { name: github, label: GitHub }
-                - { name: globe, label: Web of Science / other }
+                - { name: globe, label: Other website }
                 - { name: link, label: Generic link }
       - name: seoDescription
         label: Search engine description

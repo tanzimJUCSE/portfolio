@@ -349,4 +349,4 @@ researcher homepages (§2) the home page was cut to four blocks: 3,340 pixels on
 - Never invent results, metrics or claims. Paper summaries paraphrase each paper's own abstract.
 - Figures are the papers' own figures, captioned with their source.
 - Do not show a postal address or phone number. Email is shown.
-- Profile links: Google Scholar, LinkedIn, GitHub, Web of Science.
+- Profile links: Google Scholar, ORCID, LinkedIn, GitHub.

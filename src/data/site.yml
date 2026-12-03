@@ -119,15 +119,15 @@ links:
   - label: Google Scholar
     url: https://scholar.google.com/citations?user=sLUruZIAAAAJ&hl=en
     icon: scholar
+  - label: ORCID
+    url: https://orcid.org/0009-0003-4525-766X
+    icon: orcid
   - label: LinkedIn
     url: https://www.linkedin.com/in/tanzim-mahfuz
     icon: linkedin
   - label: GitHub
     url: https://github.com/tanzimJUCSE
     icon: github
-  - label: Web of Science
-    url: https://tinyurl.com/webscience96
-    icon: globe
 seoDescription: Tanzim Mahfuz is a Ph.D. candidate in Electrical and Computer
   Engineering at the University of Maine. He uses Explainable and agentic AI to
   secure the semiconductor supply chain — hardware Trojan detection,
