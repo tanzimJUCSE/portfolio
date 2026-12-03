@@ -6,7 +6,7 @@ import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-
 import stixLatin from '@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-normal.woff2?url';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { site, education, publishedWork } from '../lib/content';
+import { site, education, publications } from '../lib/content';
 import '../styles/global.css';
 
 interface Props {
@@ -44,7 +44,7 @@ const worksSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: `Publications by ${site.name}`,
-  itemListElement: publishedWork.slice(0, 20).map((item, index) => ({
+  itemListElement: publications.slice(0, 20).map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     item: {

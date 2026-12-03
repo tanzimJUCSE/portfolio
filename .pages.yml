@@ -380,6 +380,7 @@ content:
             - { name: other, label: Other }
       - name: status
         label: Status
+        description: Only Published and Accepted papers appear on the website. Under review and In preparation entries stay here (and on your CV) and appear on their own once you change the status.
         type: select
         options:
           values:
@@ -432,7 +433,10 @@ content:
       - { name: inventors, label: Inventors, type: text }
       - { name: status, label: Status, type: string }
       - { name: number, label: Application number, type: string }
-      - { name: year, label: Year, type: number }
+      - name: year
+        label: Year filed
+        description: Places the patent on the research timeline. Leave it empty and the patent is listed under Patents but not on the timeline.
+        type: number
       - { name: note, label: Note, type: string }
       - name: theme
         label: Research theme

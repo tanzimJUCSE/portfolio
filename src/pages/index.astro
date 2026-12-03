@@ -17,8 +17,7 @@ import {
   ledger,
   featuredVenues,
   selectedWork,
-  publishedWork,
-  inProgress,
+  publications,
   patents,
   fileSize,
   inline,
@@ -33,8 +32,7 @@ const labName = site.lab.split(/\s[—–-]\s/)[0];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const tally = [
-  plural(publishedWork.length, 'published or accepted paper', 'published or accepted papers'),
-  inProgress.length ? `${inProgress.length} in progress` : '',
+  plural(publications.length, 'paper', 'papers'),
   patents.length ? plural(patents.length, 'patent application', 'patent applications') : '',
 ].filter(Boolean);
 ---
@@ -202,7 +200,7 @@ const tally = [
     <div class="grid">
       <h2 class="section__label col-margin" id="research-title">{research.title}</h2>
       <p class="map__lede col-read">
-        Every paper, by theme and year. <a class="link" href="/research/">Read about each theme</a>.
+        Every paper and patent, by theme and year. <a class="link" href="/research/">Read about each theme</a>.
       </p>
       <div class="map-wrap">
         <ResearchMap themeBase="/research/" />

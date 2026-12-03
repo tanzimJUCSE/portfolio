@@ -156,8 +156,7 @@ pages:
     intro: Papers, talks, awards, and other news, newest first.
   publications:
     title: Publications
-    intro: Peer-reviewed journal articles, conference papers, patent filings, and
-      manuscripts currently under review.
+    intro: Peer-reviewed journal articles, conference papers, and patent filings.
   experience:
     title: Experience & Service
     intro: Research and industry roles, teaching, peer review for IEEE and ACM

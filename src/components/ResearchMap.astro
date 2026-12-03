@@ -1,10 +1,11 @@
 ---
 /*
-  Research map: every paper, placed by theme (rows) and year (columns).
-  It is a real table, so it reads correctly without colour, hover, or CSS.
-  Filled mark = published or accepted. Open mark = under review or in preparation.
+  Research map: every published paper and every patent application, placed by
+  theme (rows) and year (columns). It is a real table, so it reads correctly
+  without colour, hover, or CSS. Papers carry a blue dot, patents a red diamond
+  and the word "Patent", so the two never rely on colour alone.
 */
-import { themes, themeWork, mapYears, isOut, subtitle } from '../lib/content';
+import { themes, themeWork, mapYears, subtitle } from '../lib/content';
 
 interface Props {
   /** Where the theme write-ups live: '' when they are on this page, '/research/' otherwise. */
@@ -14,13 +15,13 @@ interface Props {
 const { themeBase = '' } = Astro.props;
 
 const rows = themes
-  .map((theme) => ({ theme, papers: themeWork(theme.key).papers }))
-  .filter((row) => row.papers.length > 0);
+  .map((theme) => ({ theme, ...themeWork(theme.key) }))
+  .filter((row) => row.papers.length > 0 || row.patents.some((patent) => patent.year));
 ---
 
 <figure class="map" data-reveal>
   <table>
-    <caption class="sr-only">Papers by research theme and year</caption>
+    <caption class="sr-only">Papers and patent applications by research theme and year</caption>
     <colgroup>
       <col class="map__themes" />
       {mapYears.map(() => <col />)}
@@ -33,25 +34,32 @@ const rows = themes
     </thead>
     <tbody>
       {
-        rows.map(({ theme, papers }) => (
+        rows.map(({ theme, papers, patents }) => (
           <tr>
             <th scope="row">
               <a href={`${themeBase}#${theme.key}`}>{theme.title}</a>
             </th>
             {mapYears.map((year) => {
-              const cell = papers.filter((pub) => String(pub.year) === year);
-              return cell.length ? (
+              const cellPapers = papers.filter((pub) => String(pub.year) === year);
+              const cellPatents = patents.filter((patent) => String(patent.year) === year);
+              return cellPapers.length || cellPatents.length ? (
                 <td data-year={year}>
                   <ul>
-                    {cell.map((pub) => (
+                    {cellPapers.map((pub) => (
                       <li>
                         <a
-                          class:list={['mark', !isOut(pub) && 'mark--open']}
+                          class="mark"
                           href={`/publications/#${pub.slug}`}
                           title={`${subtitle(pub)} (${pub.venueShort || pub.venue}, ${pub.year})`}
                         >
                           {pub.short || pub.venueShort || pub.title}
-                          {!isOut(pub) && <span class="sr-only"> (in progress)</span>}
+                        </a>
+                      </li>
+                    ))}
+                    {cellPatents.map((patent) => (
+                      <li>
+                        <a class="mark mark--patent" href={`/publications/#${patent.slug}`} title={patent.title}>
+                          Patent<span class="sr-only"> application: {patent.title}</span>
                         </a>
                       </li>
                     ))}
@@ -66,10 +74,9 @@ const rows = themes
       }
     </tbody>
   </table>
-  <figcaption class="map__legend meta">
-    <span class="mark" aria-hidden="true">Published or accepted</span>
-    <span class="mark mark--open" aria-hidden="true">Under review or in preparation</span>
-    <span class="sr-only">Papers marked "in progress" are under review or in preparation; all others are published or accepted.</span>
+  <figcaption class="map__legend meta" aria-hidden="true">
+    <span class="mark">Paper</span>
+    <span class="mark mark--patent">Patent application</span>
   </figcaption>
 </figure>
 

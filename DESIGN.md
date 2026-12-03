@@ -280,7 +280,7 @@ or becomes an update.
 | **Portrait** | The photo sits on a solid green block offset to the lower right. |
 | **Plate** (figure) | Real paper figure on `--plate`, 1px rule border, `1rem` padding. Caption below with the label "Fig." in Archivo semibold, the paper's own caption text, and the source (paper, venue, arXiv id). Clicking opens the full-resolution image. |
 | **Paper** (bibliographic entry) | Short name, if the paper has one, in Archivo semibold; title in Archivo medium; a row of tags (venue and standing, "First author", status); authors in STIX with your own name highlighted; venue in STIX italic; marginalia: type and link labels named for their destination ("IEEE Xplore", "arXiv", "PDF"). |
-| **Research map** | A real `<table>` of themes by year. Each cell lists papers as short labels with a mark: ● published or accepted, ○ under review or in preparation. Identity comes from labels, not colour. The legend is always visible. On mobile it reflows to per-theme blocks. |
+| **Research map** | A real `<table>` of themes by year. Each cell lists published or accepted papers as short labels with a blue dot, and patent applications (by year filed) as a red "Patent" label with a red diamond, matching the patent count. Shape and label carry identity, not colour alone. The legend is always visible. On mobile it reflows to per-theme blocks. Work under review or in preparation never appears on the site; it lives on the CV only. |
 | **Links** | Underlined with `text-underline-offset: .2em`. The underline thickens on hover. No arrows. |
 | **Toggle buttons** (publication filter) | Text buttons with `aria-pressed`; the pressed one is underlined. Three options. |
 

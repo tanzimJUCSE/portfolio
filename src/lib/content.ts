@@ -94,6 +94,8 @@ export interface Publication {
 }
 
 export interface Patent {
+  /** Anchor on the publications page, e.g. "patent-63827407". */
+  slug: string;
   title: string;
   inventors: string;
   status: string;
@@ -442,6 +444,9 @@ export const publications: Publication[] = parseFolder('publications')
       order: Number(row.order) > 0 ? Number(row.order) : 0,
     };
   })
+  // Only published or accepted work appears on the site. Entries under review or in
+  // preparation stay in the CMS (and on the CV) and show up once their status changes.
+  .filter((pub) => pub.status === 'published' || pub.status === 'accepted')
   .sort(
     (a, b) =>
       Number(b.year || 0) - Number(a.year || 0) ||
@@ -450,6 +455,7 @@ export const publications: Publication[] = parseFolder('publications')
   );
 
 export const patents: Patent[] = collection<Patent>('patents', (row) => ({
+  slug: `patent-${str(row.number).replace(/\D/g, '') || str(row.title).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
   title: str(row.title, 'Untitled'),
   inventors: str(row.inventors),
   status: str(row.status, 'Provisional patent submitted'),
@@ -549,14 +555,9 @@ export const hobbies: Hobby[] = collection<Hobby>('hobbies', (row) => ({
    Derived views
    -------------------------------------------------------------------------- */
 
-/** Published or formally accepted - what counts as a publication on the CV. */
-export const isOut = (pub: Publication) => pub.status === 'published' || pub.status === 'accepted';
-
-export const publishedWork = publications.filter(isOut);
-export const inProgress = publications.filter((item) => !isOut(item));
 /** Featured papers for the home page: explicit order first, then newest first. */
 export const selectedWork = publications
-  .filter((item) => item.featured && isOut(item))
+  .filter((item) => item.featured)
   .sort((a, b) => (a.order || 999) - (b.order || 999));
 
 /** True when the site owner is the first listed author. */
@@ -589,8 +590,8 @@ export interface LedgerItem {
 }
 
 const counts: Record<string, number> = {
-  papers: publishedWork.length,
-  'first-author': publishedWork.filter(isFirstAuthor).length,
+  papers: publications.length,
+  'first-author': publications.filter(isFirstAuthor).length,
   patents: patents.length,
   awards: awards.length,
   talks: talks.reduce((total, group) => total + group.appearances.length, 0),
@@ -688,8 +689,10 @@ export function themeWork(key: string) {
   };
 }
 
-/** Distinct publication years, oldest first - the columns of the research map. */
-export const mapYears = [...new Set(publications.map((pub) => String(pub.year)).filter(Boolean))].sort();
+/** Distinct years of papers and patents, oldest first - the columns of the research map. */
+export const mapYears = [
+  ...new Set([...publications, ...patents].map((item) => String(item.year)).filter(Boolean)),
+].sort();
 
 /** Splits an author string so the site owner's name can be emphasised. */
 export function splitAuthors(authors: string, me = site.name): { text: string; isMe: boolean }[] {

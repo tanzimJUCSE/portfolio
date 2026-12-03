@@ -6,7 +6,7 @@
 */
 import Authors from './Authors.astro';
 import VenueTag from './VenueTag.astro';
-import { STATUS_LABELS, isOut, linkLabel, metric, subtitle, type Publication } from '../lib/content';
+import { linkLabel, metric, subtitle, type Publication } from '../lib/content';
 
 interface Props {
   pub: Publication;
@@ -21,8 +21,7 @@ const full = pub.featured;
 <li class:list={['work', !full && 'work--compact']}>
   <p class="work__tag">
     <a class="work__short" href={`/publications/#${pub.slug}`}>{pub.short || venue}</a>
-    <VenueTag venue={`${venue} ${pub.year}`} metric={isOut(pub) ? metric(pub) : ''} />
-    {!isOut(pub) && <span class="tag tag--muted">{STATUS_LABELS[pub.status]}</span>}
+    <VenueTag venue={`${venue} ${pub.year}`} metric={metric(pub)} />
   </p>
   <div class="work__body">
     <h3 class="work__title">{subtitle(pub)}</h3>

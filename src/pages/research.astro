@@ -5,14 +5,13 @@ import ResearchMap from '../components/ResearchMap.astro';
 import Plate from '../components/Plate.astro';
 import Work from '../components/Work.astro';
 import Authors from '../components/Authors.astro';
-import { page, themes, themeWork, publishedWork, inProgress, patents } from '../lib/content';
+import { page, themes, themeWork, publications, patents } from '../lib/content';
 
 const meta = page('research', 'Research');
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const tally = [
-  plural(publishedWork.length, 'published or accepted paper', 'published or accepted papers'),
-  inProgress.length ? `${inProgress.length} in progress` : '',
+  plural(publications.length, 'paper', 'papers'),
   patents.length ? plural(patents.length, 'patent application', 'patent applications') : '',
 ].filter(Boolean);
 
@@ -89,7 +88,7 @@ const chapters = themes
             {themePatents.map((patent) => (
               <li class="work">
                 <p class="work__tag">
-                  <a class="work__short" href="/publications/#patents">Patent application</a>
+                  <a class="work__short" href={`/publications/#${patent.slug}`}>Patent application</a>
                   <span class="meta num">No. {patent.number}</span>
                   {patent.year && <span class="meta num">{patent.year}</span>}
                 </p>

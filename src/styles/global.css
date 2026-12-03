@@ -1016,20 +1016,25 @@ time,
 .mark::before {
   content: '';
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 50%;
-  background: var(--accent);
-  border: 1.5px solid var(--accent);
+  background: var(--blue-bright);
   transform: translateY(-0.05em);
 }
 
-.mark--open::before {
-  background: transparent;
+/* Patents: a red diamond and red label, matching the patent count on the home page. */
+.mark--patent {
+  color: var(--rose);
+  font-weight: 600;
 }
 
-.mark--open {
-  color: var(--ink-2);
+.mark--patent::before {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0;
+  background: var(--rose-bright);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
 .mark:hover {
@@ -1043,7 +1048,7 @@ time,
   margin-top: var(--s-4);
 }
 
-.map__legend .mark {
+.map__legend .mark:not(.mark--patent) {
   color: var(--ink-3);
 }
 

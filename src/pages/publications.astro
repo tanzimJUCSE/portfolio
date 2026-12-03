@@ -5,8 +5,7 @@ import Authors from '../components/Authors.astro';
 import {
   site,
   page,
-  publishedWork,
-  inProgress,
+  publications,
   patents,
   venues,
   TYPE_LABELS,
@@ -16,9 +15,9 @@ import {
 const meta = page('publications', 'Publications');
 const scholar = site.links.find((link) => link.icon === 'scholar');
 
-const years = [...new Set(publishedWork.map((pub) => String(pub.year)))];
+const years = [...new Set(publications.map((pub) => String(pub.year)))];
 const availableTypes = (['journal', 'conference', 'workshop', 'other'] as PublicationType[]).filter((type) =>
-  publishedWork.some((pub) => pub.type === type)
+  publications.some((pub) => pub.type === type)
 );
 const filterLabels: Record<PublicationType, string> = {
   journal: 'Journal articles',
@@ -48,7 +47,6 @@ const filterLabels: Record<PublicationType, string> = {
             </a>
           )
         }
-        <a class="link" href="#in-progress">In progress</a>
         <a class="link" href="#patents">Patents</a>
       </p>
     </div>
@@ -60,11 +58,11 @@ const filterLabels: Record<PublicationType, string> = {
         <div class="col-main filter" role="group" aria-label="Filter publications by type">
           <span class="filter__label">Show</span>
           <button type="button" data-filter="all" aria-pressed="true">
-            All <span class="num">({publishedWork.length})</span>
+            All <span class="num">({publications.length})</span>
           </button>
           {availableTypes.map((type) => (
             <button type="button" data-filter={type} aria-pressed="false">
-              {filterLabels[type]} <span class="num">({publishedWork.filter((pub) => pub.type === type).length})</span>
+              {filterLabels[type]} <span class="num">({publications.filter((pub) => pub.type === type).length})</span>
             </button>
           ))}
           <span class="sr-only" id="filter-status" aria-live="polite" />
@@ -82,7 +80,7 @@ const filterLabels: Record<PublicationType, string> = {
               {year}
             </h2>
             <ol class="bibs col-main">
-              {publishedWork
+              {publications
                 .filter((pub) => String(pub.year) === year)
                 .map((pub) => (
                   <Bib pub={pub} />
@@ -95,28 +93,6 @@ const filterLabels: Record<PublicationType, string> = {
   </div>
 
   {
-    inProgress.length > 0 && (
-      <section class="section wrap" id="in-progress" aria-labelledby="in-progress-title">
-        <div class="grid">
-          <div class="col-margin">
-            <h2 class="section__label" id="in-progress-title">
-              In progress
-            </h2>
-          </div>
-          <div class="col-main">
-            <p class="meta" style="font-size: var(--t-sm)">Manuscripts under review or in preparation.</p>
-            <ol class="bibs">
-              {inProgress.map((pub) => (
-                <Bib pub={pub} />
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  {
     patents.length > 0 && (
       <section class="section wrap" id="patents" aria-labelledby="patents-title">
         <div class="grid">
@@ -125,7 +101,7 @@ const filterLabels: Record<PublicationType, string> = {
           </h2>
           <ol class="records col-main">
             {patents.map((patent) => (
-              <li>
+              <li id={patent.slug}>
                 <p class="record__when num">
                   {patent.number && <>No. {patent.number}</>}
                   {patent.year && (
