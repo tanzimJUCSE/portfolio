@@ -66,6 +66,23 @@ typographic voice carried with discipline; real content (photographs, figures) a
 visible grid with deliberate asymmetry; metadata set as quiet marginalia rather than badges; and
 navigation that gets out of the way.
 
+**Researcher homepages studied.** Twelve homepages of well-known ML and security researchers were read
+for what they put on the first screen and how they handle news: Jon Barron, Nicholas Carlini, Andrej
+Karpathy, Rowan Zellers, Jiajun Wu, Saining Xie, Kexin Huang, Zhuang Liu, Yang Song, Daniel Moghimi,
+Daniel Gruss and Chelsea Finn. What they share:
+
+- Current role and research topic in the first one or two sentences (11 of 12).
+- A short intro: nine of the twelve run 70 to 120 words before the first list.
+- Venue names visible on publications (10 of 12), with award or status labels on entries (7 of 12).
+- Awards named in the intro itself, as plain prose (Barron, Carlini, Xie, Liu).
+- The best news feeds sit directly under the intro, as one-line items with a month and bolded venue
+  names: six items on Moghimi's page, about thirteen on Kexin Huang's.
+- Selected papers with a thumbnail and one plain-English line (Barron, Zellers).
+- None has a multi-paragraph mission statement, a skills list, stat counters or a hero banner on the
+  home page.
+
+These findings set the home page structure in §6.
+
 **Component libraries considered** (licences checked):
 
 | Library | Licence | Decision |
@@ -198,15 +215,37 @@ coloured.
 - Sections are separated by space (`--s-9`) and a single ink rule at the section's top edge, with the
   section label hanging in the margin column. There are no tinted bands, cards or shadows.
 
+### The five-second rule
+
+The home page answers three questions fast: *who is this, why does the work matter, what is new?*
+Everything longer lives one click away. The home page holds four blocks and nothing else:
+
+| Block | Content | Limit |
+| --- | --- | --- |
+| **Opening** | Name and role, the one-sentence statement, a short intro, the highlights list, availability, links, portrait | Intro: two sentences. Highlights: three or four rows, one line each. The whole block fits the first screen at 1280×800. |
+| **Updates** | The newest items of the feed | Six items, one line each. |
+| **Selected work** | Featured papers: thumbnail, short name, venue, one line, links | Six papers at most. No abstracts, no author lists. |
+| **Research** | The research map | The map only. Theme write-ups are on `/research/`. |
+
+Where the depth lives:
+
+- `/research/`: theme write-ups with figures, summaries and paper lists.
+- `/publications/`: the full bibliography, patents and venues.
+- `/updates/`: every update, grouped by year, with an RSS feed at `/updates/rss.xml`.
+- `/experience/`: the full biography, skills, positions, education, reviewing and talks.
+
+Do not add a section to the home page. If something new deserves the home page, it replaces something
+or becomes an update.
+
 **Section structures differ on purpose:**
-- *Home opening:* type-led, with a portrait at the right edge.
+- *Home opening:* type-led, with a portrait at the right edge and links as marginalia.
+- *Updates:* a dated one-line feed.
+- *Selected work:* thumbnail rows.
 - *Research map:* a full-width data table.
-- *Themes:* each one is laid out according to its evidence. A wide figure goes below the text, a plot
-  sits beside the paper list, and a theme with no figure gets a patent note instead.
-- *News:* a dated log with dates in the margin.
-- *About:* reading column plus a definition list of skills.
-- *Publications:* oversized year numerals in the margin as the page's structural signature.
-- *Experience:* a CV, with dates in the margin.
+- *Themes* (Research page): each one is laid out according to its evidence. A wide figure goes below
+  the text, a plot sits beside the paper list, and a theme with no figure gets a patent note instead.
+- *Publications and Updates:* oversized year numerals in the margin as the structural signature.
+- *Experience:* a CV, with dates in the margin, opening with the biography.
 
 ## 7. Components
 
@@ -214,6 +253,9 @@ coloured.
 | --- | --- |
 | **Header** | Name on the left as the home link; plain-text navigation on the right; current page underlined in accent green; a text theme toggle ("Dark" / "Light"). On mobile a native `<details>` menu, so no JavaScript is required. No sticky glass bar. |
 | **Section** | Hanging label in the margin column, content in columns 4–12. One ink rule on top. |
+| **Highlights** | A short labelled list under the intro (Papers, Patents, Awards). Label in small sans, linking to the full record; text in STIX with the names that matter in bold. Facts only: venues, numbers, award names. No adjectives. |
+| **Feed** (updates) | One line per item: short month and year in sans, then the news in STIX with key names in bold, then an optional link named for its destination. Bold comes from `**double asterisks**` in the data. |
+| **Pick** (selected work) | Thumbnail of a real figure on a white plate, short name as the heading, venue, rank and "First author" on the same line, one plain-English sentence, links. The thumbnail opens the full figure. |
 | **Plate** (figure) | Real paper figure on `--plate`, 1px rule border, `1rem` padding. Caption below with the label "Fig." in Archivo semibold, the paper's own caption text, and the source (paper, venue, arXiv id). Clicking opens the full-resolution image. |
 | **Paper** (bibliographic entry) | Short name, if the paper has one, in Archivo semibold; title in Archivo medium; authors in STIX with your own name highlighted; venue in STIX italic; marginalia: year, CORE rank or impact factor, link labels named for their destination ("IEEE Xplore", "arXiv", "PDF"). No pills and no icons. |
 | **Research map** | A real `<table>` of themes by year. Each cell lists papers as short labels with a mark: ● published or accepted, ○ under review or in preparation. Identity comes from labels, not colour. The legend is always visible. On mobile it reflows to per-theme blocks. |
@@ -262,8 +304,25 @@ broken images and no skipped heading levels. In a real browser the publication f
 and persistence, mobile menu (including Escape), map reveal, reduced-motion behaviour, keyboard focus
 ring and the no-JavaScript fallback all passed.
 
+### Review log (home page restructure, December 2026)
+
+The first redesign put the full research narrative, a 420-word biography and a skills list on the home
+page: 10,250 pixels tall on desktop. The owner's feedback was that it was too much text and that a
+visitor should understand who he is within seconds, with an updates feed. After studying twelve
+researcher homepages (§2) the home page was cut to four blocks: 3,340 pixels on desktop.
+
+| Pass | Found | Changed |
+| --- | --- | --- |
+| 1 | Credentials written as one paragraph ran nine lines on desktop and eleven on a phone. Selected work sorted by year, burying first-author papers. | Paragraph replaced by the highlights list. Explicit `order` field for featured papers. "First author" moved up beside the venue. |
+| 2 | Doubled rules where the feed and the selected-work list had their own top border under a section rule. | List top borders removed. |
+
 ## 10. Content rules
 
+- Bold is the scanning device. In the intro, highlights and updates, bold only names a reader should
+  catch at a glance: venues, awards, paper names, numbers. Never bold a whole sentence.
+- Credentials are stated as facts. Write "First author in IEEE TIFS, DAC and IEEE VTS", not
+  "published in top venues".
+- An update is one line with a month and year. Longer news belongs in the linked page.
 - Never invent results, metrics or claims. Paper summaries paraphrase each paper's own abstract.
 - Figures are the papers' own figures, captioned with their source.
 - Do not show a postal address or phone number. Email is shown.

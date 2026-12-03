@@ -1,0 +1,47 @@
+---
+/*
+  The updates feed: one short line per item, date first.
+  Bold phrases come from **double asterisks** in the data.
+*/
+import { inline, linkLabel, readDate, type NewsItem } from '../lib/content';
+
+interface Props {
+  items: NewsItem[];
+  /** Show only the month when the year is already given by a heading. */
+  monthOnly?: boolean;
+}
+
+const { items, monthOnly = false } = Astro.props;
+
+const external = (url: string) => /^https?:\/\//.test(url);
+---
+
+<ol class="feed">
+  {
+    items.map((item) => {
+      const when = readDate(item.date);
+      const label = monthOnly && when.year ? when.label.replace(` ${when.year}`, '') : when.label;
+      return (
+        <li>
+          <time datetime={when.iso || undefined}>{label}</time>
+          <p>
+            <span set:html={inline(item.text)} />
+            {item.link && (
+              <>
+                {' '}
+                <a
+                  class="link feed__more"
+                  href={item.link}
+                  target={external(item.link) ? '_blank' : undefined}
+                  rel={external(item.link) ? 'noopener' : undefined}
+                >
+                  {external(item.link) ? linkLabel(item.link) : 'Details'}
+                </a>
+              </>
+            )}
+          </p>
+        </li>
+      );
+    })
+  }
+</ol>

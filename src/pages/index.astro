@@ -1,29 +1,30 @@
 ---
+/*
+  The home page answers three questions in a few seconds:
+  who is this, why does the work matter, and what is new.
+  Everything longer lives one click away (Research, Publications, Experience).
+*/
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResearchMap from '../components/ResearchMap.astro';
-import Plate from '../components/Plate.astro';
-import Work from '../components/Work.astro';
-import Authors from '../components/Authors.astro';
+import Feed from '../components/Feed.astro';
+import Pick from '../components/Pick.astro';
 import {
   site,
   page,
-  themes,
-  themeWork,
   news,
-  education,
+  selectedWork,
   publishedWork,
   inProgress,
   patents,
-  paragraphs,
   fileSize,
-  imageSize,
+  inline,
+  picture,
 } from '../lib/content';
 
-const bio = paragraphs(site.bio);
-const latestNews = news.slice(0, 6);
 const research = page('research', 'Research');
+const latest = news.slice(0, 6);
 const cvSize = site.cv ? fileSize(site.cv) : '';
-const photoSize = site.photo ? imageSize(site.photo) : undefined;
+const photo = site.photo ? picture(site.photo) : undefined;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const tally = [
@@ -31,18 +32,6 @@ const tally = [
   inProgress.length ? `${inProgress.length} in progress` : '',
   patents.length ? plural(patents.length, 'patent application', 'patent applications') : '',
 ].filter(Boolean);
-
-// Number figures in reading order.
-let figureCount = 0;
-const chapters = themes
-  .map((theme) => {
-    const work = themeWork(theme.key);
-    const papers = [...work.papers].sort(
-      (a, b) => Number(b.featured) - Number(a.featured) || Number(b.year || 0) - Number(a.year || 0)
-    );
-    return { theme, papers, patents: work.patents, figureNumber: theme.figure ? ++figureCount : 0 };
-  })
-  .filter((chapter) => chapter.papers.length || chapter.patents.length);
 ---
 
 <BaseLayout>
@@ -57,236 +46,126 @@ const chapters = themes
     {site.tagline && <p class="statement">{site.tagline}</p>}
 
     {
-      site.photo && (
+      photo && (
         <figure class="opening__portrait">
           <img
-            src={site.photo}
+            src={photo.src}
+            srcset={photo.srcset}
+            sizes={photo.srcset ? '(min-width: 900px) 22vw, 17rem' : undefined}
             alt={`Portrait of ${site.name}`}
-            width={photoSize?.width}
-            height={photoSize?.height}
+            width={photo.width}
+            height={photo.height}
             fetchpriority="high"
           />
         </figure>
       )
     }
 
-    <div class="opening__intro">
-      {site.intro && <p>{site.intro}</p>}
-      {site.availability && <p class="meta">{site.availability}</p>}
-    </div>
-
-    <dl class="facts facts--contact">
+    <ul class="opening__links" aria-label="Contact and profiles">
       {
         site.email && (
-          <div>
-            <dt>Email</dt>
-            <dd>
-              <a class="link" href={`mailto:${site.email}`}>
-                {site.email}
-              </a>
-            </dd>
-          </div>
+          <li>
+            <a class="link" href={`mailto:${site.email}`}>
+              {site.email}
+            </a>
+          </li>
         )
       }
       {
         site.cv && (
-          <div>
-            <dt>Curriculum vitae</dt>
-            <dd>
-              <a class="link" href={site.cv} target="_blank" rel="noopener">
-                Download PDF
-              </a>
-              {cvSize && <span class="meta"> {cvSize}</span>}
-            </dd>
-          </div>
+          <li>
+            <a class="link" href={site.cv} target="_blank" rel="noopener">
+              CV
+            </a>
+            <span class="meta"> PDF{cvSize && `, ${cvSize}`}</span>
+          </li>
         )
       }
       {
-        site.lab && (
-          <div>
-            <dt>Lab</dt>
-            <dd>
-              {site.lab}
-              {site.advisor && <span class="meta"><br />Advised by {site.advisor}</span>}
-            </dd>
-          </div>
-        )
+        site.links.map((link) => (
+          <li>
+            <a class="link" href={link.url} target="_blank" rel="noopener me">
+              {link.label}
+            </a>
+          </li>
+        ))
       }
+    </ul>
+
+    <div class="opening__intro">
+      {site.intro && <p set:html={inline(site.intro)} />}
+
       {
-        site.links.length > 0 && (
-          <div>
-            <dt>Profiles</dt>
-            <dd>
-              <ul>
-                {site.links.map((link) => (
-                  <li>
-                    <a class="link" href={link.url} target="_blank" rel="noopener me">
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
+        site.highlights.length > 0 && (
+          <dl class="highlights">
+            {site.highlights.map((item) => (
+              <div>
+                <dt>{item.link ? <a href={item.link}>{item.label}</a> : item.label}</dt>
+                <dd set:html={inline(item.text)} />
+              </div>
+            ))}
+          </dl>
         )
       }
-    </dl>
-  </section>
 
-  <section class="section wrap" id="research" aria-labelledby="research-title">
-    <div class="grid">
-      <h2 class="section__label col-margin" id="research-title">{research.title}</h2>
-      <p class="map__lede col-read">
-        {research.intro}
-        {tally.length > 0 && <> So far: {tally.join(', ')}.</>}
-      </p>
-      <div class="map-wrap">
-        <ResearchMap />
-      </div>
-    </div>
-
-    {
-      chapters.map(({ theme, papers, patents: themePatents, figureNumber }) => (
-        <article class={`grid theme theme--${theme.layout}`} id={theme.key} aria-labelledby={`${theme.key}-title`}>
-          <header class="theme__head">
-            <h3 class="theme__title" id={`${theme.key}-title`}>
-              {theme.title}
-            </h3>
-            <p class="meta theme__count">
-              {[
-                papers.length ? plural(papers.length, 'paper', 'papers') : '',
-                themePatents.length ? plural(themePatents.length, 'patent application', 'patent applications') : '',
-              ]
-                .filter(Boolean)
-                .join(', ')}
-            </p>
-            {theme.note && (
-              <p class="theme__note">
-                <span class="meta">Note</span>
-                {theme.note}
-              </p>
-            )}
-          </header>
-
-          {theme.summary && <p class="theme__summary">{theme.summary}</p>}
-
-          {theme.figure && (
-            <Plate
-              src={theme.figure}
-              alt={theme.figureAlt || theme.caption || theme.title}
-              caption={theme.caption}
-              source={theme.source}
-              sourceLink={theme.sourceLink}
-              number={figureNumber}
-            />
-          )}
-
-          <ul class="works">
-            {papers.map((pub) => (
-              <Work pub={pub} />
-            ))}
-            {themePatents.map((patent) => (
-              <li class="work">
-                <p class="work__tag">
-                  <a class="work__short" href="/publications/#patents">Patent application</a>
-                  <span class="meta num">No. {patent.number}</span>
-                  {patent.year && <span class="meta num">{patent.year}</span>}
-                </p>
-                <div class="work__body">
-                  <h4 class="work__title">{patent.title}</h4>
-                  <Authors class="work__authors" authors={patent.inventors} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))
-    }
-
-    <div class="grid">
-      <p class="section__more col-main">
-        <a class="link" href="/publications/">Full publication list, with patents and venues</a>
-      </p>
+      {site.availability && <p class="opening__avail">{site.availability}</p>}
     </div>
   </section>
 
   {
-    latestNews.length > 0 && (
-      <section class="section wrap" id="news" aria-labelledby="news-title">
+    latest.length > 0 && (
+      <section class="section section--tight wrap" id="updates" aria-labelledby="updates-title">
         <div class="grid">
-          <h2 class="section__label col-margin" id="news-title">
-            News
+          <h2 class="section__label col-margin" id="updates-title">
+            Updates
           </h2>
-          <ol class="log col-read">
-            {latestNews.map((item) => (
-              <li>
-                <time>{item.date}</time>
-                <p>
-                  {item.text}
-                  {item.link && (
-                    <>
-                      {' '}
-                      <a class="link" href={item.link} target="_blank" rel="noopener">
-                        Read more
-                      </a>
-                    </>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <div class="col-main">
+            <Feed items={latest} />
+            <p class="section__more">
+              <a class="link" href="/updates/">
+                All updates
+              </a>
+              <span class="meta"> {news.length} so far</span>
+            </p>
+          </div>
         </div>
       </section>
     )
   }
 
-  <section class="section wrap" id="about" aria-labelledby="about-title">
-    <div class="grid">
-      <h2 class="section__label col-margin" id="about-title">About</h2>
-      <div class="col-read">
-        <div class="prose about__body">
-          {bio.map((paragraph) => <p>{paragraph}</p>)}
+  {
+    selectedWork.length > 0 && (
+      <section class="section wrap" id="selected" aria-labelledby="selected-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="selected-title">
+            Selected work
+          </h2>
+          <div class="col-main">
+            <ul class="picks">
+              {selectedWork.map((pub) => (
+                <Pick pub={pub} />
+              ))}
+            </ul>
+            <p class="section__more">
+              <a class="link" href="/publications/">
+                All publications
+              </a>
+              <span class="meta"> {tally.join(', ')}</span>
+            </p>
+          </div>
         </div>
+      </section>
+    )
+  }
 
-        <dl class="facts facts--skills">
-          {
-            site.interests.length > 0 && (
-              <div>
-                <dt>Research interests</dt>
-                <dd>{site.interests.join(', ')}</dd>
-              </div>
-            )
-          }
-          {
-            site.skills.map((group) => (
-              <div>
-                <dt>{group.label}</dt>
-                <dd>{group.items.join(', ')}</dd>
-              </div>
-            ))
-          }
-          {
-            education.length > 0 && (
-              <div>
-                <dt>Education</dt>
-                <dd>
-                  <ul class="edu">
-                    {education.map((entry) => (
-                      <li>
-                        {entry.degree}, {entry.institution}
-                        <span class="meta num"> {entry.period}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )
-          }
-        </dl>
-
-        <p class="section__more">
-          <a class="link" href="/experience/">Experience, service, and talks</a>
-        </p>
+  <section class="section wrap" id="research" aria-labelledby="research-title">
+    <div class="grid">
+      <h2 class="section__label col-margin" id="research-title">{research.title}</h2>
+      <p class="map__lede col-read">
+        Every paper, by theme and year. <a class="link" href="/research/">Read about each theme</a>.
+      </p>
+      <div class="map-wrap">
+        <ResearchMap themeBase="/research/" />
       </div>
     </div>
   </section>

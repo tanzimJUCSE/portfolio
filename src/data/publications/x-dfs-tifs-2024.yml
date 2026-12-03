@@ -9,8 +9,18 @@ type: journal
 status: published
 theme: vulnerabilities
 link: https://ieeexplore.ieee.org/document/10798618
+preprint: https://arxiv.org/abs/2411.07308
 impactFactor: "8.7"
 featured: true
+order: 3
+brief: >-
+  Explainable AI that explores design-for-security options and gives a human-readable reason for
+  each decision.
+figure: /media/research/xdfs-overview.webp
+figureAlt: >-
+  Flow diagram of X-DFS in three stages. Knowledge extraction applies random design-for-security
+  decisions and identifies the good and bad ones. Data-driven learning trains an explainable model.
+  Rule extraction turns the model into rules that are used to lock a target design.
 summary: >-
   Design-for-security defenses such as logic locking and masking are usually built by hand and are
   hard to interpret. X-DFS uses explainable AI to explore the design-for-security solution space and

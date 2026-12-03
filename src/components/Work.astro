@@ -1,6 +1,6 @@
 ---
 /*
-  A paper as it appears inside a research theme on the home page.
+  A paper as it appears inside a research theme on the research page.
   Featured papers get their summary and links; the rest stay compact,
   since the full record is one click away on the publications page.
 */
@@ -26,7 +26,7 @@ const full = pub.featured;
     {rank && isOut(pub) && <span class="meta">{rank}</span>}
   </p>
   <div class="work__body">
-    <h4 class="work__title">{subtitle(pub)}</h4>
+    <h3 class="work__title">{subtitle(pub)}</h3>
     {full && pub.summary && <p class="work__summary">{pub.summary}</p>}
     <Authors class="work__authors" authors={pub.authors} />
     {

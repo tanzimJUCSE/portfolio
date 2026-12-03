@@ -13,6 +13,14 @@ link: https://tinyurl.com/IEEECVPR
 preprint: https://arxiv.org/abs/2508.13309
 coreRank: A*
 featured: true
+order: 4
+brief: >-
+  A differentiable meta-attack that combines existing attacks into adversarial examples that are
+  both effective and hard to perceive.
+figure: /media/research/dash-perturbations.webp
+figureAlt: >-
+  Two example images, an iguana and a church, each shown original and after three adversarial
+  attacks with zoomed insets. The DASH result looks closest to the original.
 summary: >-
   A fully differentiable meta-attack that composes existing norm-bounded attacks with learned,
   adaptive weights, producing adversarial examples that are both effective and perceptually aligned.

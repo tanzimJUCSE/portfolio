@@ -11,6 +11,10 @@ theme: surveys
 link: https://ieeexplore.ieee.org/document/10858368
 impactFactor: "50.6"
 featured: true
+order: 6
+brief: >-
+  A review of cybersecurity threats, scenarios, and defenses for distributed energy resource
+  management systems.
 summary: >-
   A review of cybersecurity in distributed energy resource management systems: architectures,
   protocols, realistic threat scenarios, and the threats at each level of the IEEE 1547.3 framework,

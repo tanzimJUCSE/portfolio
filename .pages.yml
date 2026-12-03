@@ -61,15 +61,40 @@ content:
       - name: intro
         label: Homepage introduction
         type: text
-        description: One or two sentences under the statement, saying what your work does.
+        description: >-
+          One or two sentences under the statement: where you work and what your methods do. Wrap
+          a name in **double asterisks** to bold it.
+      - name: highlights
+        label: Homepage highlights
+        type: object
+        description: >-
+          The three or four facts a visitor should leave with. One line each. Keep them factual:
+          venues, numbers, award names.
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Label
+            type: string
+            description: One word, e.g. Papers, Patents, Awards.
+          - name: text
+            label: Text
+            type: text
+            description: One line. Wrap the names that matter in **double asterisks** to bold them.
+          - name: link
+            label: Link
+            type: string
+            description: Optional. Where the label leads, e.g. /publications/ or /awards/.
       - name: availability
         label: Availability
         type: string
-        description: A short line under the introduction, e.g. "Open to internships and collaborations." Leave empty to hide it.
+        description: A short line under the highlights, e.g. "Open to internships and collaborations." Leave empty to hide it.
       - name: bio
         label: About me
         type: text
-        description: Leave a blank line between paragraphs.
+        description: The full biography, shown on the Experience page. Leave a blank line between paragraphs.
       - name: interests
         label: Research interests
         type: string
@@ -135,7 +160,13 @@ content:
         type: object
         fields:
           - name: research
-            label: Research section (homepage)
+            label: Research page
+            type: object
+            fields:
+              - { name: title, label: Title, type: string }
+              - { name: intro, label: Intro, type: text }
+          - name: updates
+            label: Updates page
             type: object
             fields:
               - { name: title, label: Title, type: string }
@@ -181,10 +212,14 @@ content:
       - name: date
         label: When
         type: string
-        description: Written however you like, for example "March 2026".
+        description: Month and year, for example "March 2026". New items go at the top of the list.
       - name: text
         label: Update
         type: text
+        description: >-
+          One short line, e.g. "Presented **MAGE** at **IEEE CARS 2026**." Wrap the names that
+          matter in **double asterisks** to bold them. The newest six show on the homepage; all of
+          them show on the Updates page and in the RSS feed.
       - name: link
         label: Link
         type: string
@@ -298,7 +333,20 @@ content:
         type: text
         description: >-
           Two or three sentences on what the paper does and finds, based on its abstract. Shown on
-          the homepage for featured papers and on the publications page.
+          the Research and Publications pages.
+      - name: brief
+        label: One-line description
+        type: text
+        description: >-
+          One sentence, about 15 to 20 words, saying what the paper does. Shown on the homepage for
+          featured papers.
+      - name: figure
+        label: Figure
+        type: image
+        description: Optional. A figure from the paper, shown as a thumbnail on the homepage for featured papers.
+      - name: figureAlt
+        label: Figure description for screen readers
+        type: text
       - name: year
         label: Year
         type: number
@@ -345,7 +393,13 @@ content:
       - name: featured
         label: Feature on homepage
         type: boolean
-        description: Featured papers are listed first in their theme, with summary and links.
+        description: >-
+          Featured papers appear under "Selected work" on the homepage, and first in their theme on
+          the Research page.
+      - name: order
+        label: Homepage order
+        type: number
+        description: Position among the featured papers. 1 comes first. Leave empty to sort by year.
 
   # ---------------------------------------------------------------- Patents
   - name: patents

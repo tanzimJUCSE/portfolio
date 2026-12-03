@@ -6,6 +6,13 @@
 */
 import { themes, themeWork, mapYears, isOut, subtitle } from '../lib/content';
 
+interface Props {
+  /** Where the theme write-ups live: '' when they are on this page, '/research/' otherwise. */
+  themeBase?: string;
+}
+
+const { themeBase = '' } = Astro.props;
+
 const rows = themes
   .map((theme) => ({ theme, papers: themeWork(theme.key).papers }))
   .filter((row) => row.papers.length > 0);
@@ -29,7 +36,7 @@ const rows = themes
         rows.map(({ theme, papers }) => (
           <tr>
             <th scope="row">
-              <a href={`#${theme.key}`}>{theme.title}</a>
+              <a href={`${themeBase}#${theme.key}`}>{theme.title}</a>
             </th>
             {mapYears.map((year) => {
               const cell = papers.filter((pub) => String(pub.year) === year);

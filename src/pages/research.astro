@@ -1,0 +1,111 @@
+---
+/* The deep dive: each research theme with its figure, papers, and patents. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResearchMap from '../components/ResearchMap.astro';
+import Plate from '../components/Plate.astro';
+import Work from '../components/Work.astro';
+import Authors from '../components/Authors.astro';
+import { page, themes, themeWork, publishedWork, inProgress, patents } from '../lib/content';
+
+const meta = page('research', 'Research');
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const tally = [
+  plural(publishedWork.length, 'published or accepted paper', 'published or accepted papers'),
+  inProgress.length ? `${inProgress.length} in progress` : '',
+  patents.length ? plural(patents.length, 'patent application', 'patent applications') : '',
+].filter(Boolean);
+
+// Number figures in reading order.
+let figureCount = 0;
+const chapters = themes
+  .map((theme) => {
+    const work = themeWork(theme.key);
+    const papers = [...work.papers].sort(
+      (a, b) => Number(b.featured) - Number(a.featured) || Number(b.year || 0) - Number(a.year || 0)
+    );
+    return { theme, papers, patents: work.patents, figureNumber: theme.figure ? ++figureCount : 0 };
+  })
+  .filter((chapter) => chapter.papers.length || chapter.patents.length);
+---
+
+<BaseLayout title={meta.title} description={meta.intro}>
+  <header class="wrap grid page-head">
+    <h1 class="col-full">{meta.title}</h1>
+    <p class="page-head__intro col-read">
+      {meta.intro}
+      {tally.length > 0 && <> So far: {tally.join(', ')}.</>}
+    </p>
+  </header>
+
+  <div class="wrap grid" style="margin-top: var(--s-6)">
+    <div class="map-wrap">
+      <ResearchMap />
+    </div>
+  </div>
+
+  <div class="wrap">
+    {
+      chapters.map(({ theme, papers, patents: themePatents, figureNumber }) => (
+        <article class={`grid theme theme--${theme.layout}`} id={theme.key} aria-labelledby={`${theme.key}-title`}>
+          <header class="theme__head">
+            <h2 class="theme__title" id={`${theme.key}-title`}>
+              {theme.title}
+            </h2>
+            <p class="meta theme__count">
+              {[
+                papers.length ? plural(papers.length, 'paper', 'papers') : '',
+                themePatents.length ? plural(themePatents.length, 'patent application', 'patent applications') : '',
+              ]
+                .filter(Boolean)
+                .join(', ')}
+            </p>
+            {theme.note && (
+              <p class="theme__note">
+                <span class="meta">Note</span>
+                {theme.note}
+              </p>
+            )}
+          </header>
+
+          {theme.summary && <p class="theme__summary">{theme.summary}</p>}
+
+          {theme.figure && (
+            <Plate
+              src={theme.figure}
+              alt={theme.figureAlt || theme.caption || theme.title}
+              caption={theme.caption}
+              source={theme.source}
+              sourceLink={theme.sourceLink}
+              number={figureNumber}
+              sizes={theme.layout === 'side' ? '(min-width: 900px) 30vw, 92vw' : '(min-width: 900px) 66vw, 92vw'}
+            />
+          )}
+
+          <ul class="works">
+            {papers.map((pub) => (
+              <Work pub={pub} />
+            ))}
+            {themePatents.map((patent) => (
+              <li class="work">
+                <p class="work__tag">
+                  <a class="work__short" href="/publications/#patents">Patent application</a>
+                  <span class="meta num">No. {patent.number}</span>
+                  {patent.year && <span class="meta num">{patent.year}</span>}
+                </p>
+                <div class="work__body">
+                  <h3 class="work__title">{patent.title}</h3>
+                  <Authors class="work__authors" authors={patent.inventors} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+
+    <p class="section__more">
+      <a class="link" href="/publications/">Full publication list, with patents and venues</a>
+    </p>
+  </div>
+</BaseLayout>

@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { page, experience, education, services, talks } from '../lib/content';
+import { site, page, experience, education, services, talks, paragraphs } from '../lib/content';
 
 const meta = page('experience', 'Experience & Service');
 const reviewing = services.filter((entry) => /review/i.test(entry.role));
 const community = services.filter((entry) => !/review/i.test(entry.role));
+const bio = paragraphs(site.bio);
 ---
 
 <BaseLayout title={meta.title} description={meta.intro}>
@@ -12,6 +13,42 @@ const community = services.filter((entry) => !/review/i.test(entry.role));
     <h1 class="col-full">{meta.title}</h1>
     {meta.intro && <p class="page-head__intro col-read">{meta.intro}</p>}
   </header>
+
+  {
+    bio.length > 0 && (
+      <section class="section wrap" id="about" aria-labelledby="about-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="about-title">
+            About
+          </h2>
+          <div class="col-read">
+            <div class="prose">
+              {bio.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+
+            {(site.interests.length > 0 || site.skills.length > 0) && (
+              <dl class="facts facts--skills">
+                {site.interests.length > 0 && (
+                  <div>
+                    <dt>Research interests</dt>
+                    <dd>{site.interests.join(', ')}</dd>
+                  </div>
+                )}
+                {site.skills.map((group) => (
+                  <div>
+                    <dt>{group.label}</dt>
+                    <dd>{group.items.join(', ')}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   {
     experience.length > 0 && (

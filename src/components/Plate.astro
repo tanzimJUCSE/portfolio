@@ -1,5 +1,5 @@
 ---
-import { imageSize } from '../lib/content';
+import { picture } from '../lib/content';
 
 interface Props {
   src: string;
@@ -8,19 +8,23 @@ interface Props {
   source?: string;
   sourceLink?: string;
   number?: number;
+  /** How wide the figure is shown, so the browser can pick the right file. */
+  sizes?: string;
 }
 
-const { src, alt, caption, source, sourceLink, number } = Astro.props;
-const size = imageSize(src);
+const { src, alt, caption, source, sourceLink, number, sizes = '(min-width: 900px) 66vw, 92vw' } = Astro.props;
+const image = picture(src);
 ---
 
 <figure class="plate">
   <a class="plate__frame" href={src} target="_blank" rel="noopener">
     <img
-      src={src}
+      src={image.src}
+      srcset={image.srcset}
+      sizes={image.srcset ? sizes : undefined}
       alt={alt}
-      width={size?.width}
-      height={size?.height}
+      width={image.width}
+      height={image.height}
       loading="lazy"
       decoding="async"
     />

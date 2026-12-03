@@ -5,6 +5,9 @@ dist/
 .vercel/
 .netlify/
 
+# Generated at build time by scripts/thumbs.mjs
+public/media/_thumbs/
+
 # Private notes, kept off GitHub
 personal.md
 

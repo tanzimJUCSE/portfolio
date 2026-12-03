@@ -10,8 +10,18 @@ type: journal
 status: published
 theme: side-channels
 link: https://ieeexplore.ieee.org/abstract/document/11579425
+preprint: https://arxiv.org/abs/2606.19807
 impactFactor: "8.7"
 featured: true
+order: 5
+brief: >-
+  Fixes timing side channels in software using timing measured on the real device the program will
+  run on.
+figure: /media/research/disarm-overview.webp
+figureAlt: >-
+  Overview of DISARM. A sensitive program is compiled, split into basic blocks, and run on the
+  targeted hardware to collect timing values. A timing-weighted control-flow graph and a severity
+  analysis then drive device-informed mitigation, producing a secured program.
 summary: >-
   A joint hardware–software method for timing side channels in programs. It uses timing measured on
   real embedded devices to generate targeted software fixes, avoiding the over- and under-fixing of

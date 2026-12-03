@@ -1,0 +1,48 @@
+---
+/* The update centre: every news item, grouped by year, with an RSS feed. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Feed from '../../components/Feed.astro';
+import { page, news, readDate } from '../../lib/content';
+
+const meta = page('updates', 'Updates');
+
+// Keep the order from the data file (newest first) and group consecutive items by year.
+const groups: { year: string; items: typeof news }[] = [];
+for (const item of news) {
+  const year = readDate(item.date).year || 'Earlier';
+  const last = groups[groups.length - 1];
+  if (last && last.year === year) last.items.push(item);
+  else groups.push({ year, items: [item] });
+}
+---
+
+<BaseLayout title={meta.title} description={meta.intro}>
+  <header class="wrap grid page-head">
+    <h1 class="col-full">{meta.title}</h1>
+    <div class="col-read">
+      {meta.intro && <p class="page-head__intro">{meta.intro}</p>}
+      <p class="page-head__links">
+        <a class="link" href="/updates/rss.xml">RSS feed</a>
+        <a class="link" href="/publications/">Publications</a>
+        <a class="link" href="/experience/#talks-title">Talks</a>
+      </p>
+    </div>
+  </header>
+
+  {
+    groups.map((group) => (
+      <section class="wrap year-group" aria-labelledby={`updates-${group.year}`}>
+        <div class="grid">
+          <h2 class="year-num col-margin" id={`updates-${group.year}`}>
+            {group.year}
+          </h2>
+          <div class="col-main">
+            <Feed items={group.items} monthOnly />
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {news.length === 0 && <p class="wrap page-head__intro">No updates yet.</p>}
+</BaseLayout>

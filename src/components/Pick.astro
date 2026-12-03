@@ -1,0 +1,67 @@
+---
+/*
+  A selected paper on the home page: thumbnail, name, venue, one line.
+  Built to be read in a couple of seconds. The full record is one click away.
+*/
+import { isFirstAuthor, linkLabel, picture, type Publication } from '../lib/content';
+
+interface Props {
+  pub: Publication;
+}
+
+const { pub } = Astro.props;
+const venue = `${pub.venueShort || pub.venue} ${pub.year}`;
+const rank = pub.coreRank ? `CORE ${pub.coreRank}` : pub.impactFactor ? `Impact factor ${pub.impactFactor}` : '';
+const linkable = pub.link !== '' && !pub.restricted;
+const image = pub.figure ? picture(pub.figure) : undefined;
+---
+
+<li class="pick">
+  <div class="pick__thumb">
+    {
+      image && (
+        <a href={pub.figure} target="_blank" rel="noopener">
+          <img
+            src={image.src}
+            srcset={image.srcset}
+            sizes="(min-width: 900px) 22vw, 92vw"
+            alt={pub.figureAlt || `Figure from ${pub.short || pub.title}`}
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      )
+    }
+  </div>
+  <div class="pick__body">
+    <div class="pick__head">
+      <h3 class="pick__name">
+        <a href={`/publications/#${pub.slug}`}>{pub.short || pub.title}</a>
+      </h3>
+      <p class="pick__venue">
+        <strong>{venue}</strong>
+        {rank && <span>{rank}</span>}
+        {isFirstAuthor(pub) && <span>First author</span>}
+      </p>
+    </div>
+    <p class="pick__brief">{pub.brief || pub.summary || pub.title}</p>
+    <p class="pick__meta meta">
+      {
+        linkable && (
+          <a class="link" href={pub.link} target="_blank" rel="noopener">
+            {linkLabel(pub.link)}
+          </a>
+        )
+      }
+      {
+        pub.preprint && (
+          <a class="link" href={pub.preprint} target="_blank" rel="noopener">
+            {linkLabel(pub.preprint)}
+          </a>
+        )
+      }
+    </p>
+  </div>
+</li>

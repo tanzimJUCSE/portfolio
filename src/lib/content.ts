@@ -47,6 +47,8 @@ export interface SiteData {
   cv: string;
   tagline: string;
   intro: string;
+  /** The few facts a visitor should leave with: label, one line, and where to read more. */
+  highlights: { label: string; text: string; link: string }[];
   availability: string;
   bio: string;
   interests: string[];
@@ -76,9 +78,16 @@ export interface Publication {
   impactFactor: string;
   coreRank: string;
   note: string;
+  /** One line, for the home page. */
+  brief: string;
+  /** Two or three sentences, for the research and publications pages. */
   summary: string;
+  figure: string;
+  figureAlt: string;
   restricted: boolean;
   featured: boolean;
+  /** Position among the featured papers on the home page; lower comes first, 0 means unset. */
+  order: number;
 }
 
 export interface Patent {
@@ -307,6 +316,12 @@ function buildSite(): SiteData {
     cv: str(raw.cv),
     tagline: str(raw.tagline),
     intro: str(raw.intro),
+    highlights: list(raw.highlights)
+      .map((entry) => {
+        const item = record(entry);
+        return { label: str(item.label), text: str(item.text), link: str(item.link) };
+      })
+      .filter((item) => item.text),
     availability: str(raw.availability),
     bio: str(raw.bio),
     interests: strList(raw.interests),
@@ -409,9 +424,13 @@ export const publications: Publication[] = parseFolder('publications')
       impactFactor: str(row.impactFactor),
       coreRank: str(row.coreRank),
       note: str(row.note),
+      brief: str(row.brief),
       summary: str(row.summary),
+      figure: str(row.figure),
+      figureAlt: str(row.figureAlt),
       restricted: bool(row.restricted),
       featured: bool(row.featured),
+      order: Number(row.order) > 0 ? Number(row.order) : 0,
     };
   })
   .sort(
@@ -526,6 +545,50 @@ export const isOut = (pub: Publication) => pub.status === 'published' || pub.sta
 
 export const publishedWork = publications.filter(isOut);
 export const inProgress = publications.filter((item) => !isOut(item));
+/** Featured papers for the home page: explicit order first, then newest first. */
+export const selectedWork = publications
+  .filter((item) => item.featured && isOut(item))
+  .sort((a, b) => (a.order || 999) - (b.order || 999));
+
+/** True when the site owner is the first listed author. */
+export const isFirstAuthor = (pub: Publication) =>
+  pub.authors.trim().toLowerCase().startsWith(site.name.toLowerCase());
+
+/* --------------------------------------------------------------------------
+   Short text with emphasis, and dated updates
+   -------------------------------------------------------------------------- */
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * Turns `**phrase**` into bold text and escapes everything else, so the few words
+ * that matter can be marked in the CMS without allowing arbitrary HTML.
+ */
+export function inline(value: string): string {
+  return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
+/** The same text with the `**` markers removed, for feeds and descriptions. */
+export const plain = (value: string) => value.replace(/\*\*(.+?)\*\*/g, '$1');
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** Reads a free-form date such as "October 2026", "Oct 2026" or "2026". */
+export function readDate(value: string): { label: string; year: string; iso: string; date?: Date } {
+  const year = value.match(/\b(19|20)\d{2}\b/)?.[0] ?? '';
+  const word = value.toLowerCase().match(/[a-z]{3,}/)?.[0] ?? '';
+  const month = word ? MONTHS.findIndex((name) => name.startsWith(word.slice(0, 3))) : -1;
+  if (!year) return { label: value, year: '', iso: '' };
+  if (month < 0) return { label: year, year, iso: year, date: new Date(Date.UTC(Number(year), 0, 1)) };
+  const short = MONTHS[month].slice(0, 3);
+  return {
+    label: `${short[0].toUpperCase()}${short.slice(1)} ${year}`,
+    year,
+    iso: `${year}-${String(month + 1).padStart(2, '0')}`,
+    date: new Date(Date.UTC(Number(year), month, 1)),
+  };
+}
 
 export const themeOf = (key: string) => themes.find((theme) => theme.key === key);
 
@@ -618,6 +681,24 @@ export function fileSize(src: string): string {
   } catch {
     return '';
   }
+}
+
+const THUMB_WIDTH = 640;
+
+/**
+ * Image attributes for a file in /public/media. When scripts/thumbs.mjs has made a
+ * 640px copy, it is offered through `srcset` so small placements load the small file.
+ * The naming rule here must match `thumbName` in that script.
+ */
+export function picture(src: string): { src: string; srcset?: string; width?: number; height?: number } {
+  const size = imageSize(src);
+  const base = { src, width: size?.width, height: size?.height };
+  if (!src.startsWith('/media/') || !size) return base;
+  const relative = src.slice('/media/'.length);
+  const name = `${relative.replace(/\.[^.]+$/, '').replace(/[\\/]+/g, '--')}-${THUMB_WIDTH}.webp`;
+  const thumb = `/media/_thumbs/${name}`;
+  if (!fs.existsSync(publicFile(thumb))) return base;
+  return { ...base, srcset: `${thumb} ${THUMB_WIDTH}w, ${src} ${size.width}w` };
 }
 
 /** Reads width and height from PNG, JPEG, GIF or WebP headers, so images reserve space and never shift layout. */
