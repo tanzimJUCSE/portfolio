@@ -5,6 +5,7 @@
   number: 63/827,407
   year: 2025
   note: Jointly filed with the University of Florida
+  theme: side-channels
   link: ""
 
 - title: Explainable Agentic Framework For Determining Cross PDK Migration Difficulty
@@ -12,5 +13,15 @@
   status: Provisional patent submitted
   number: 64/075,062
   year: 2025
-  note: Jointly filed with IN2FAB Technology LLC
+  note: Jointly filed with IN2FAB Technology LLC. Option agreement executed with IN2FAB Technology for licensing.
+  theme: agentic
+  link: ""
+
+- title: Measuring Harm Amplification in Multi-Agent LLM Systems
+  inventors: Prabuddha Chakraborty, Zafaryab Haider, Tanzim Mahfuz, Md Hafizur Rahman
+  status: Provisional patent submitted
+  number: 64/148,848
+  year: ""
+  note: Filed with the University of Maine
+  theme: ai-security
   link: ""

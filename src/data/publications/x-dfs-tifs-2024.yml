@@ -1,10 +1,18 @@
 title: >-
   X-DFS: Explainable Artificial Intelligence Guided Design-for-Security Solution Space Exploration
+short: X-DFS
 authors: Tanzim Mahfuz, Swarup Bhunia, Prabuddha Chakraborty
 venue: IEEE Transactions on Information Forensics and Security (TIFS)
+venueShort: IEEE TIFS
 year: 2024
 type: journal
 status: published
+theme: vulnerabilities
 link: https://ieeexplore.ieee.org/document/10798618
 impactFactor: "8.7"
 featured: true
+summary: >-
+  Design-for-security defenses such as logic locking and masking are usually built by hand and are
+  hard to interpret. X-DFS uses explainable AI to explore the design-for-security solution space and
+  gives a human-understandable rationale for each decision, evaluated against the reverse-engineering
+  attacks SAIL, SWEEP, and OMLA.

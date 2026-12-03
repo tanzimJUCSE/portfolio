@@ -1,7 +1,10 @@
 title: "Secure and Trustworthy Microelectronics: Vulnerabilities, Solutions, and Trends"
+short: Trustworthy microelectronics review
 authors: Sriram Prabhakara Rao, et al., Tanzim Mahfuz, Prabuddha Chakraborty, Prakash Ranganathan
 venue: Journal of Hardware and Systems Security
+venueShort: JHSS
 year: 2025
 type: journal
 status: published
+theme: surveys
 link: https://link.springer.com/article/10.1007/s41635-025-00165-x

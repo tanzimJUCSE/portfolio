@@ -6,14 +6,15 @@
     Hardware security, logic locking, and applied machine learning, advised by Dr. Prabuddha
     Chakraborty.
   bullets:
+    - Build explainable-AI and agentic-AI frameworks for hardware security, covering power side-channel mitigation, hardware Trojan detection, and logic locking.
     - Lead author on explainable-AI frameworks for design-for-security, hardware Trojan detection, and power side-channel mitigation.
-    - Two provisional patents filed with industry and academic partners.
+    - Co-inventor on three provisional patents filed with the University of Florida, IN2FAB Technology, and the University of Maine; the IN2FAB patent is under a licensing option agreement.
 
 - role: Instructor, NSF ITEST Semiconductor Summer Camp
   org: University of Maine
-  location: Portland, Maine, USA
+  location: Orono and Portland, Maine, USA
   period: July 2025
-  detail: Five-day camp introducing high school students to semiconductors and microelectronics.
+  detail: Five-day camps introducing high school students to semiconductors and microelectronics, held in Orono and in Portland.
   bullets: []
 
 - role: Software Engineer

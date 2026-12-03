@@ -1,9 +1,18 @@
 title: "POLARIS: Explainable Artificial Intelligence for Mitigating Power Side-Channel Leakage"
+short: POLARIS
 authors: Tanzim Mahfuz, Sudipta Paria, Tasneem Suha, Swarup Bhunia, Prabuddha Chakraborty
 venue: 62nd ACM/IEEE Design Automation Conference (DAC)
+venueShort: DAC
 year: 2025
 type: conference
 status: published
+theme: side-channels
 link: https://ieeexplore.ieee.org/abstract/document/11132622
+preprint: https://arxiv.org/abs/2507.22177
 coreRank: A*
 featured: true
+summary: >-
+  Mitigates power side-channel leakage with masking guided by explainable AI. An unsupervised process
+  builds a tailored training set, and the trained model decides where masking goes. It outperforms
+  state-of-the-art mitigation such as VALIANT in leakage reduction, execution time, and overhead on
+  large designs.

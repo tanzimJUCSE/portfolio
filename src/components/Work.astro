@@ -1,0 +1,49 @@
+---
+/*
+  A paper as it appears inside a research theme on the home page.
+  Featured papers get their summary and links; the rest stay compact,
+  since the full record is one click away on the publications page.
+*/
+import Authors from './Authors.astro';
+import { STATUS_LABELS, isOut, linkLabel, subtitle, type Publication } from '../lib/content';
+
+interface Props {
+  pub: Publication;
+}
+
+const { pub } = Astro.props;
+const venue = pub.venueShort || pub.venue;
+const linkable = pub.link !== '' && !pub.restricted;
+const rank = pub.coreRank ? `CORE ${pub.coreRank}` : pub.impactFactor ? `Impact factor ${pub.impactFactor}` : '';
+const full = pub.featured;
+---
+
+<li class:list={['work', !full && 'work--compact']}>
+  <p class="work__tag">
+    <a class="work__short" href={`/publications/#${pub.slug}`}>{pub.short || venue}</a>
+    <span class="meta">{venue} <span class="num">{pub.year}</span></span>
+    {!isOut(pub) && <span class="meta"><i>{STATUS_LABELS[pub.status]}</i></span>}
+    {rank && isOut(pub) && <span class="meta">{rank}</span>}
+  </p>
+  <div class="work__body">
+    <h4 class="work__title">{subtitle(pub)}</h4>
+    {full && pub.summary && <p class="work__summary">{pub.summary}</p>}
+    <Authors class="work__authors" authors={pub.authors} />
+    {
+      full && (linkable || pub.preprint) && (
+        <p class="work__links meta">
+          {linkable && (
+            <a class="link" href={pub.link} target="_blank" rel="noopener">
+              {linkLabel(pub.link)}
+            </a>
+          )}
+          {pub.preprint && (
+            <a class="link" href={pub.preprint} target="_blank" rel="noopener">
+              {linkLabel(pub.preprint)}
+            </a>
+          )}
+        </p>
+      )
+    }
+  </div>
+</li>

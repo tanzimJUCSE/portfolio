@@ -1,0 +1,65 @@
+---
+/* A full bibliographic entry, as on the publications page. */
+import Authors from './Authors.astro';
+import { STATUS_LABELS, TYPE_LABELS, linkLabel, subtitle, themeOf, type Publication } from '../lib/content';
+
+interface Props {
+  pub: Publication;
+  showSummary?: boolean;
+}
+
+const { pub, showSummary = true } = Astro.props;
+const linkable = pub.link !== '' && !pub.restricted;
+const theme = themeOf(pub.theme);
+const rest = subtitle(pub);
+---
+
+<li class="bib" id={pub.slug} data-type={pub.type}>
+  <div>
+    <h3 class="bib__title">
+      {pub.short && rest !== pub.title && <span class="bib__short">{pub.short}: </span>}
+      {
+        linkable ? (
+          <a href={pub.link} target="_blank" rel="noopener">
+            {rest}
+          </a>
+        ) : (
+          rest
+        )
+      }
+    </h3>
+    <Authors class="bib__authors" authors={pub.authors} />
+    {pub.venue && <p class="bib__venue">{pub.venue}, <span class="num">{pub.year}</span></p>}
+    {showSummary && pub.summary && <p class="bib__summary">{pub.summary}</p>}
+  </div>
+
+  <div class="bib__aside">
+    <span>{TYPE_LABELS[pub.type]}</span>
+    {pub.status !== 'published' && <span class="bib__status">{STATUS_LABELS[pub.status]}</span>}
+    {pub.coreRank && <span>CORE {pub.coreRank}</span>}
+    {pub.impactFactor && <span>Impact factor {pub.impactFactor}</span>}
+    {pub.restricted && <span>Distribution restricted</span>}
+    {pub.note && <span>{pub.note}</span>}
+    {
+      linkable && (
+        <a class="link" href={pub.link} target="_blank" rel="noopener">
+          {linkLabel(pub.link)}
+        </a>
+      )
+    }
+    {
+      pub.preprint && (
+        <a class="link" href={pub.preprint} target="_blank" rel="noopener">
+          {linkLabel(pub.preprint)}
+        </a>
+      )
+    }
+    {
+      theme && (
+        <a class="bib__theme" href={`/#${theme.key}`}>
+          {theme.title}
+        </a>
+      )
+    }
+  </div>
+</li>

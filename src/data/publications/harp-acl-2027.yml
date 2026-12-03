@@ -1,6 +1,9 @@
 title: "HARP: Measuring Harm Amplification in Multi-Agent LLM Systems"
+short: HARP
 authors: Md Hafizur Rahman, Zafaryab Haider, Tanzim Mahfuz, Prabuddha Chakraborty
-venue: IEEE Symposium on Security and Privacy
-year: 2026
+venue: Annual Meeting of the Association for Computational Linguistics (ACL)
+venueShort: ACL
+year: 2027
 type: conference
-status: under-review
+status: in-preparation
+theme: ai-security

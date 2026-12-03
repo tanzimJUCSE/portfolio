@@ -1,12 +1,19 @@
 title: >-
   SALTY: Explainable Artificial Intelligence Guided Structural Analysis for Hardware Trojan
   Detection
+short: SALTY
 authors: Tanzim Mahfuz, Pravin Gaikwad, Tasneem Suha, Swarup Bhunia, Prabuddha Chakraborty
 venue: 43rd IEEE VLSI Test Symposium (VTS)
+venueShort: IEEE VTS
 year: 2025
 type: conference
 status: published
+theme: vulnerabilities
 link: https://ieeexplore.ieee.org/document/11022818
 preprint: https://arxiv.org/abs/2502.14116
 coreRank: A
 featured: true
+summary: >-
+  Detects hardware Trojans with a graph neural network that uses a jumping-knowledge mechanism, then
+  refines its predictions with explainable AI to cut false alerts. It reaches 98% true-positive and
+  true-negative rates across a large set of standard benchmarks.

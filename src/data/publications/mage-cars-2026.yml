@@ -1,8 +1,12 @@
 title: >-
   MAGE: Conjuring Boolean Masking Gadgets with Large Language Models for Side-Channel Leakage
   Reduction
+short: MAGE
 authors: Tasneem Suha, Tanzim Mahfuz, Prabuddha Chakraborty
 venue: IEEE Cyber Awareness & Research Symposium (CARS)
+venueShort: IEEE CARS
 year: 2026
 type: conference
-status: under-review
+status: published
+theme: side-channels
+link: https://www.siegelab.org/assets/papers/mage-cars-2026.pdf

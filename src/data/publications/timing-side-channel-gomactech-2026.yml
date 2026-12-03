@@ -1,9 +1,12 @@
 title: >-
   Hardware Aware Mitigation of Timing Side-Channel Vulnerabilities in Critical Infrastructure
   Software
+short: Timing side channels
 authors: Tasneem Suha, Tanzim Mahfuz, Prabuddha Chakraborty
 venue: Government Microcircuit Applications & Critical Technology Conference (GOMACTech)
+venueShort: GOMACTech
 year: 2026
 type: conference
 status: accepted
+theme: side-channels
 restricted: true

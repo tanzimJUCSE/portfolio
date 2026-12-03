@@ -1,26 +1,71 @@
 ---
-import Icon from './Icon.astro';
-import { site } from '../lib/content';
+import { site, fileSize } from '../lib/content';
 
-const year = new Date().getFullYear();
+const now = new Date();
+const updated = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const cvSize = site.cv ? fileSize(site.cv) : '';
 ---
 
-<footer class="site-footer">
-  <div class="container site-footer__inner">
-    <div>
-      <p>&copy; {year} {site.name}{site.location ? ` · ${site.location}` : ''}</p>
-      {site.footerNote && <p class="muted">{site.footerNote}</p>}
+<footer class="colophon wrap">
+  <div class="grid">
+    <div class="col-margin">
+      <p class="colophon__name">{site.name}</p>
+      <p class="meta colophon__role">
+        {site.role}{site.affiliation && <>, {site.affiliation}</>}
+      </p>
     </div>
 
-    <div class="footer-links">
-      {
-        site.email && (
-          <a href={`mailto:${site.email}`}>
-            <Icon name="mail" size={15} /> Email
-          </a>
-        )
-      }
-      {site.links.map((link) => <a href={link.url} target="_blank" rel="noopener me">{link.label}</a>)}
+    <div class="col-main">
+      <dl class="facts">
+        {
+          site.email && (
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a class="link" href={`mailto:${site.email}`}>
+                  {site.email}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          site.cv && (
+            <div>
+              <dt>Curriculum vitae</dt>
+              <dd>
+                <a class="link" href={site.cv} target="_blank" rel="noopener">
+                  Download PDF
+                </a>
+                {cvSize && <span class="meta"> {cvSize}</span>}
+              </dd>
+            </div>
+          )
+        }
+        {
+          site.links.length > 0 && (
+            <div>
+              <dt>Profiles</dt>
+              <dd>
+                <ul>
+                  {site.links.map((link) => (
+                    <li>
+                      <a class="link" href={link.url} target="_blank" rel="noopener me">
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+
+      <p class="meta colophon__fine">
+        &copy; {now.getUTCFullYear()} {site.name}. Updated {updated}.
+        {site.footerNote && <> {site.footerNote}</>}
+      </p>
     </div>
   </div>
 </footer>

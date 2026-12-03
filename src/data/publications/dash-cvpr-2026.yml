@@ -1,11 +1,20 @@
 title: "DASH: A Meta-Attack Framework for Synthesizing Effective and Stealthy Adversarial Examples"
+short: DASH
 authors: >-
   Abdullah Al Nomaan Nafi, Habibur Rahaman, Zafaryab Haider, Tanzim Mahfuz, Fnu Suya, Swarup Bhunia,
   Prabuddha Chakraborty
 venue: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)
+venueShort: CVPR
 year: 2026
 type: conference
 status: published
+theme: ai-security
 link: https://tinyurl.com/IEEECVPR
+preprint: https://arxiv.org/abs/2508.13309
 coreRank: A*
 featured: true
+summary: >-
+  A fully differentiable meta-attack that composes existing norm-bounded attacks with learned,
+  adaptive weights, producing adversarial examples that are both effective and perceptually aligned.
+  It outperforms perceptual attacks such as AdvAD on CIFAR-10, CIFAR-100, and ImageNet, and
+  generalizes to unseen defenses.

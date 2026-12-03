@@ -1,7 +1,10 @@
 title: XAI Guided Design-for-Security
+short: XAI-guided DFS
 authors: Tanzim Mahfuz, Swarup Bhunia, Prabuddha Chakraborty
 venue: Government Microcircuit Applications & Critical Technology Conference (GOMACTech)
+venueShort: GOMACTech
 year: 2025
 type: conference
 status: published
+theme: vulnerabilities
 restricted: true

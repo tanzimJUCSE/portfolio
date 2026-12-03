@@ -1,4 +1,11 @@
 # Newest at the top. This is the fastest place to post an update.
+- date: October 2026
+  text: >-
+    Presented MAGE at the IEEE Cyber Awareness and Research Symposium at the University of North
+    Dakota, and was a finalist in the National CAE-R Cybersecurity Ph.D. Three Minute Thesis
+    competition, whose final round was held with the symposium.
+  link: https://www.siegelab.org/assets/papers/mage-cars-2026.pdf
+
 - date: January 2026
   text: >-
     DASH, our meta-attack framework for synthesizing stealthy adversarial examples, appears at

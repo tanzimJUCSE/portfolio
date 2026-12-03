@@ -1,0 +1,88 @@
+---
+/*
+  Research map: every paper, placed by theme (rows) and year (columns).
+  It is a real table, so it reads correctly without colour, hover, or CSS.
+  Filled mark = published or accepted. Open mark = under review or in preparation.
+*/
+import { themes, themeWork, mapYears, isOut, subtitle } from '../lib/content';
+
+const rows = themes
+  .map((theme) => ({ theme, papers: themeWork(theme.key).papers }))
+  .filter((row) => row.papers.length > 0);
+---
+
+<figure class="map" data-reveal>
+  <table>
+    <caption class="sr-only">Papers by research theme and year</caption>
+    <colgroup>
+      <col class="map__themes" />
+      {mapYears.map(() => <col />)}
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Theme</th>
+        {mapYears.map((year) => <th scope="col">{year}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(({ theme, papers }) => (
+          <tr>
+            <th scope="row">
+              <a href={`#${theme.key}`}>{theme.title}</a>
+            </th>
+            {mapYears.map((year) => {
+              const cell = papers.filter((pub) => String(pub.year) === year);
+              return cell.length ? (
+                <td data-year={year}>
+                  <ul>
+                    {cell.map((pub) => (
+                      <li>
+                        <a
+                          class:list={['mark', !isOut(pub) && 'mark--open']}
+                          href={`/publications/#${pub.slug}`}
+                          title={`${subtitle(pub)} (${pub.venueShort || pub.venue}, ${pub.year})`}
+                        >
+                          {pub.short || pub.venueShort || pub.title}
+                          {!isOut(pub) && <span class="sr-only"> (in progress)</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+              ) : (
+                <td data-year={year} />
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption class="map__legend meta">
+    <span class="mark" aria-hidden="true">Published or accepted</span>
+    <span class="mark mark--open" aria-hidden="true">Under review or in preparation</span>
+    <span class="sr-only">Papers marked "in progress" are under review or in preparation; all others are published or accepted.</span>
+  </figcaption>
+</figure>
+
+<script is:inline>
+  (function () {
+    var map = document.querySelector('.map[data-reveal]');
+    if (!map) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      map.dataset.reveal = 'done';
+      return;
+    }
+    var observer = new IntersectionObserver(
+      function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) {
+          map.dataset.reveal = 'done';
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(map);
+  })();
+</script>

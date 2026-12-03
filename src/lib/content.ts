@@ -1,10 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import yaml from 'js-yaml';
 
 /* --------------------------------------------------------------------------
    Types
    -------------------------------------------------------------------------- */
 
-export type PublicationStatus = 'published' | 'accepted' | 'under-review';
+export type PublicationStatus = 'published' | 'accepted' | 'under-review' | 'in-preparation';
 export type PublicationType = 'journal' | 'conference' | 'workshop' | 'other';
 
 export interface SiteLink {
@@ -15,7 +17,6 @@ export interface SiteLink {
 
 export interface SkillGroup {
   label: string;
-  icon?: string;
   items: string[];
 }
 
@@ -38,7 +39,6 @@ export interface SiteData {
   department: string;
   lab: string;
   advisor: string;
-  location: string;
   url: string;
   email: string;
   phone: string;
@@ -46,6 +46,7 @@ export interface SiteData {
   photo: string;
   cv: string;
   tagline: string;
+  intro: string;
   availability: string;
   bio: string;
   interests: string[];
@@ -59,17 +60,23 @@ export interface SiteData {
 }
 
 export interface Publication {
+  /** Stable identifier taken from the file name, used for #anchors. */
+  slug: string;
   title: string;
+  short: string;
   authors: string;
   venue: string;
+  venueShort: string;
   year: number | string;
   type: PublicationType;
   status: PublicationStatus;
+  theme: string;
   link: string;
   preprint: string;
   impactFactor: string;
   coreRank: string;
   note: string;
+  summary: string;
   restricted: boolean;
   featured: boolean;
 }
@@ -81,7 +88,21 @@ export interface Patent {
   number: string;
   year: number | string;
   note: string;
+  theme: string;
   link: string;
+}
+
+export interface Theme {
+  key: string;
+  title: string;
+  summary: string;
+  figure: string;
+  figureAlt: string;
+  caption: string;
+  source: string;
+  sourceLink: string;
+  layout: 'wide' | 'side' | 'compact';
+  note: string;
 }
 
 export interface Education {
@@ -163,7 +184,6 @@ export interface GalleryImage {
 
 export interface Hobby {
   title: string;
-  emoji: string;
   body: string;
   images: GalleryImage[];
 }
@@ -198,13 +218,16 @@ function parse(name: string): unknown {
 }
 
 /** Reads every file in a data folder, e.g. `publications` -> src/data/publications/*.yml */
-function parseFolder(folder: string): unknown[] {
+function parseFolder(folder: string): { slug: string; data: unknown }[] {
   const prefix = `/src/data/${folder}/`;
   return Object.keys(rawFiles)
     .filter((path) => path.startsWith(prefix))
     .sort()
-    .map((path) => read(path, rawFiles[path]))
-    .filter((entry) => entry !== undefined && entry !== null);
+    .map((path) => ({
+      slug: path.slice(prefix.length).replace(/\.ya?ml$/, ''),
+      data: read(path, rawFiles[path]),
+    }))
+    .filter((entry) => entry.data !== undefined && entry.data !== null);
 }
 
 /* --------------------------------------------------------------------------
@@ -247,11 +270,6 @@ function collection<T>(name: string, map: (row: Record<string, unknown>) => T): 
   return list(parse(name)).map((row) => map(record(row)));
 }
 
-/** A folder of YAML files, one entry per file. */
-function folder<T>(name: string, map: (row: Record<string, unknown>) => T): T[] {
-  return parseFolder(name).map((row) => map(record(row)));
-}
-
 /* --------------------------------------------------------------------------
    Site settings
    -------------------------------------------------------------------------- */
@@ -281,7 +299,6 @@ function buildSite(): SiteData {
     department: str(raw.department),
     lab: str(raw.lab),
     advisor: str(raw.advisor),
-    location: str(raw.location),
     url: str(raw.url, 'https://example.com').replace(/\/+$/, ''),
     email: str(raw.email),
     phone: str(raw.phone),
@@ -289,13 +306,16 @@ function buildSite(): SiteData {
     photo: str(raw.photo),
     cv: str(raw.cv),
     tagline: str(raw.tagline),
+    intro: str(raw.intro),
     availability: str(raw.availability),
     bio: str(raw.bio),
     interests: strList(raw.interests),
-    skills: list(raw.skills).map((group) => {
-      const item = record(group);
-      return { label: str(item.label), icon: str(item.icon), items: strList(item.items) };
-    }),
+    skills: list(raw.skills)
+      .map((group) => {
+        const item = record(group);
+        return { label: str(item.label), items: strList(item.items) };
+      })
+      .filter((group) => group.label && group.items.length),
     links: list(raw.links)
       .map((link) => {
         const item = record(link);
@@ -342,27 +362,64 @@ export function paragraphs(value: string): string[] {
    -------------------------------------------------------------------------- */
 
 const PUBLICATION_TYPES: PublicationType[] = ['journal', 'conference', 'workshop', 'other'];
-const PUBLICATION_STATUSES: PublicationStatus[] = ['published', 'accepted', 'under-review'];
+const PUBLICATION_STATUSES: PublicationStatus[] = ['published', 'accepted', 'under-review', 'in-preparation'];
+const LAYOUTS: Theme['layout'][] = ['wide', 'side', 'compact'];
 
-export const publications: Publication[] = folder<Publication>('publications', (row) => {
-  const type = str(row.type, 'other').toLowerCase() as PublicationType;
-  const status = str(row.status, 'published').toLowerCase() as PublicationStatus;
+export const themes: Theme[] = collection<Theme>('themes', (row) => {
+  const layout = str(row.layout, 'wide') as Theme['layout'];
   return {
-    title: str(row.title, 'Untitled'),
-    authors: str(row.authors),
-    venue: str(row.venue),
-    year: str(row.year),
-    type: PUBLICATION_TYPES.includes(type) ? type : 'other',
-    status: PUBLICATION_STATUSES.includes(status) ? status : 'published',
-    link: str(row.link),
-    preprint: str(row.preprint),
-    impactFactor: str(row.impactFactor),
-    coreRank: str(row.coreRank),
+    key: str(row.key) || str(row.title).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    title: str(row.title, 'Untitled theme'),
+    summary: str(row.summary),
+    figure: str(row.figure),
+    figureAlt: str(row.figureAlt),
+    caption: str(row.caption),
+    source: str(row.source),
+    sourceLink: str(row.sourceLink),
+    layout: LAYOUTS.includes(layout) ? layout : 'wide',
     note: str(row.note),
-    restricted: bool(row.restricted),
-    featured: bool(row.featured),
   };
-}).sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+});
+
+const statusRank: Record<PublicationStatus, number> = {
+  published: 0,
+  accepted: 1,
+  'under-review': 2,
+  'in-preparation': 3,
+};
+
+export const publications: Publication[] = parseFolder('publications')
+  .map(({ slug, data }) => {
+    const row = record(data);
+    const type = str(row.type, 'other').toLowerCase() as PublicationType;
+    const status = str(row.status, 'published').toLowerCase() as PublicationStatus;
+    return {
+      slug,
+      title: str(row.title, 'Untitled'),
+      short: str(row.short),
+      authors: str(row.authors),
+      venue: str(row.venue),
+      venueShort: str(row.venueShort),
+      year: str(row.year),
+      type: PUBLICATION_TYPES.includes(type) ? type : 'other',
+      status: PUBLICATION_STATUSES.includes(status) ? status : 'published',
+      theme: str(row.theme),
+      link: str(row.link),
+      preprint: str(row.preprint),
+      impactFactor: str(row.impactFactor),
+      coreRank: str(row.coreRank),
+      note: str(row.note),
+      summary: str(row.summary),
+      restricted: bool(row.restricted),
+      featured: bool(row.featured),
+    };
+  })
+  .sort(
+    (a, b) =>
+      Number(b.year || 0) - Number(a.year || 0) ||
+      Number(b.featured) - Number(a.featured) ||
+      statusRank[a.status] - statusRank[b.status]
+  );
 
 export const patents: Patent[] = collection<Patent>('patents', (row) => ({
   title: str(row.title, 'Untitled'),
@@ -371,6 +428,7 @@ export const patents: Patent[] = collection<Patent>('patents', (row) => ({
   number: str(row.number),
   year: str(row.year),
   note: str(row.note),
+  theme: str(row.theme),
   link: str(row.link),
 }));
 
@@ -449,7 +507,6 @@ export const venues: Venue[] = collection<Venue>('venues', (row) => ({
 
 export const hobbies: Hobby[] = collection<Hobby>('hobbies', (row) => ({
   title: str(row.title),
-  emoji: str(row.emoji),
   body: str(row.body),
   images: list(row.images)
     .map((entry) => {
@@ -464,19 +521,27 @@ export const hobbies: Hobby[] = collection<Hobby>('hobbies', (row) => ({
    Derived views
    -------------------------------------------------------------------------- */
 
-export const publishedWork = publications.filter((item) => item.status !== 'under-review');
-export const underReview = publications.filter((item) => item.status === 'under-review');
-export const featuredWork = publications.filter((item) => item.featured);
+/** Published or formally accepted - what counts as a publication on the CV. */
+export const isOut = (pub: Publication) => pub.status === 'published' || pub.status === 'accepted';
 
-export const stats = [
-  { value: `${publishedWork.length}`, label: publishedWork.length === 1 ? 'Publication' : 'Publications' },
-  { value: `${patents.length}`, label: patents.length === 1 ? 'Patent filing' : 'Patent filings' },
-  { value: `${awards.length}`, label: awards.length === 1 ? 'Award' : 'Awards & grants' },
-  {
-    value: `${talks.reduce((total, group) => total + group.appearances.length, 0)}`,
-    label: 'Talks & posters',
-  },
-].filter((stat) => stat.value !== '0');
+export const publishedWork = publications.filter(isOut);
+export const inProgress = publications.filter((item) => !isOut(item));
+
+export const themeOf = (key: string) => themes.find((theme) => theme.key === key);
+
+/** Papers and patents belonging to a theme. Papers with an unknown theme fall into the last theme. */
+export function themeWork(key: string) {
+  const known = new Set(themes.map((theme) => theme.key));
+  const fallback = themes[themes.length - 1]?.key;
+  const owner = (value: string) => (known.has(value) ? value : fallback);
+  return {
+    papers: publications.filter((pub) => owner(pub.theme) === key),
+    patents: patents.filter((patent) => patent.theme && owner(patent.theme) === key),
+  };
+}
+
+/** Distinct publication years, oldest first - the columns of the research map. */
+export const mapYears = [...new Set(publications.map((pub) => String(pub.year)).filter(Boolean))].sort();
 
 /** Splits an author string so the site owner's name can be emphasised. */
 export function splitAuthors(authors: string, me = site.name): { text: string; isMe: boolean }[] {
@@ -500,10 +565,35 @@ export function splitAuthors(authors: string, me = site.name): { text: string; i
   return parts.length ? parts : [{ text: authors, isMe: false }];
 }
 
+/** The paper title without a leading "NAME:" when that name is shown separately. */
+export function subtitle(pub: Publication): string {
+  if (!pub.short) return pub.title;
+  const prefix = `${pub.short}:`;
+  return pub.title.toLowerCase().startsWith(prefix.toLowerCase()) ? pub.title.slice(prefix.length).trim() : pub.title;
+}
+
+/** Names a link after where it goes, so readers know what they are opening. */
+export function linkLabel(url: string): string {
+  try {
+    const { hostname, pathname } = new URL(url);
+    if (pathname.toLowerCase().endsWith('.pdf')) return 'PDF';
+    if (hostname.includes('ieeexplore')) return 'IEEE Xplore';
+    if (hostname.includes('arxiv')) return 'arXiv';
+    if (hostname.includes('springer')) return 'Springer';
+    if (hostname.includes('acm.org')) return 'ACM DL';
+    if (hostname.includes('doi.org')) return 'DOI';
+    if (hostname.includes('github')) return 'GitHub';
+  } catch {
+    /* fall through */
+  }
+  return 'Paper';
+}
+
 export const STATUS_LABELS: Record<PublicationStatus, string> = {
   published: 'Published',
   accepted: 'Accepted',
   'under-review': 'Under review',
+  'in-preparation': 'In preparation',
 };
 
 export const TYPE_LABELS: Record<PublicationType, string> = {
@@ -512,3 +602,53 @@ export const TYPE_LABELS: Record<PublicationType, string> = {
   workshop: 'Workshop',
   other: 'Other',
 };
+
+/* --------------------------------------------------------------------------
+   Files in /public - sizes and image dimensions, read at build time
+   -------------------------------------------------------------------------- */
+
+const publicFile = (src: string) =>
+  src.startsWith('/') && !src.startsWith('//') ? path.join(process.cwd(), 'public', decodeURI(src)) : '';
+
+/** "240 KB" for a file in /public, or '' if it cannot be read. */
+export function fileSize(src: string): string {
+  try {
+    const bytes = fs.statSync(publicFile(src)).size;
+    return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+  } catch {
+    return '';
+  }
+}
+
+/** Reads width and height from PNG, JPEG, GIF or WebP headers, so images reserve space and never shift layout. */
+export function imageSize(src: string): { width: number; height: number } | undefined {
+  try {
+    const buf = fs.readFileSync(publicFile(src));
+    if (buf.toString('ascii', 1, 4) === 'PNG') return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    if (buf.toString('ascii', 0, 3) === 'GIF') return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8) };
+    if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+      const chunk = buf.toString('ascii', 12, 16);
+      if (chunk === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+      if (chunk === 'VP8L') {
+        const bits = buf.readUInt32LE(21);
+        return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
+      }
+      if (chunk === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    }
+    if (buf[0] === 0xff && buf[1] === 0xd8) {
+      let offset = 2;
+      while (offset < buf.length) {
+        if (buf[offset] !== 0xff) break;
+        const marker = buf[offset + 1];
+        const length = buf.readUInt16BE(offset + 2);
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+          return { width: buf.readUInt16BE(offset + 7), height: buf.readUInt16BE(offset + 5) };
+        }
+        offset += 2 + length;
+      }
+    }
+  } catch {
+    /* unreadable or remote - no dimensions */
+  }
+  return undefined;
+}

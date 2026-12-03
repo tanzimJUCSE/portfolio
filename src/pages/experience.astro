@@ -1,48 +1,41 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-import SectionHead from '../components/SectionHead.astro';
 import { page, experience, education, services, talks } from '../lib/content';
 
 const meta = page('experience', 'Experience & Service');
-const totalTalks = talks.reduce((total, group) => total + group.appearances.length, 0);
+const reviewing = services.filter((entry) => /review/i.test(entry.role));
+const community = services.filter((entry) => !/review/i.test(entry.role));
 ---
 
 <BaseLayout title={meta.title} description={meta.intro}>
-  <header class="page-header">
-    <div class="container">
-      <div class="page-header__inner">
-        <span class="eyebrow">Research · Industry · Peer review · Talks</span>
-        <h1>{meta.title}</h1>
-        {meta.intro && <p>{meta.intro}</p>}
-      </div>
-    </div>
+  <header class="wrap grid page-head">
+    <h1 class="col-full">{meta.title}</h1>
+    {meta.intro && <p class="page-head__intro col-read">{meta.intro}</p>}
   </header>
 
   {
     experience.length > 0 && (
-      <section class="section">
-        <div class="container">
-          <SectionHead eyebrow="Positions" title="Research & professional experience" />
-          <ol class="timeline">
+      <section class="section wrap" aria-labelledby="positions-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="positions-title">
+            Positions
+          </h2>
+          <ol class="records col-main">
             {experience.map((entry) => (
               <li>
-                <div class="timeline__top">
-                  <h3 class="timeline__title">{entry.role}</h3>
-                  <span class="timeline__date">{entry.period}</span>
+                <p class="record__when">{entry.period}</p>
+                <div class="record__body">
+                  <h3 class="record__title">{entry.role}</h3>
+                  <p class="record__org">{[entry.org, entry.location].filter(Boolean).join(', ')}</p>
+                  {entry.detail && <p class="record__detail">{entry.detail}</p>}
+                  {entry.bullets.length > 0 && (
+                    <ul class="record__list">
+                      {entry.bullets.map((bullet) => (
+                        <li>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-                <div class="timeline__org">
-                  {entry.org}
-                  {entry.location && <span class="muted"> · {entry.location}</span>}
-                </div>
-                {entry.detail && <p class="timeline__detail">{entry.detail}</p>}
-                {entry.bullets.length > 0 && (
-                  <ul class="bullets">
-                    {entry.bullets.map((bullet) => (
-                      <li>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
               </li>
             ))}
           </ol>
@@ -53,28 +46,24 @@ const totalTalks = talks.reduce((total, group) => total + group.appearances.leng
 
   {
     education.length > 0 && (
-      <section class="section section-tinted">
-        <div class="container">
-          <SectionHead eyebrow="Education" title="Degrees" />
-          <ol class="timeline">
+      <section class="section wrap" aria-labelledby="education-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="education-title">
+            Education
+          </h2>
+          <ol class="records col-main">
             {education.map((entry) => (
               <li>
-                <div class="timeline__top">
-                  <h3 class="timeline__title">{entry.degree}</h3>
-                  <span class="timeline__date">{entry.period}</span>
+                <p class="record__when">{entry.period}</p>
+                <div class="record__body">
+                  <h3 class="record__title">{entry.degree}</h3>
+                  <p class="record__org">{[entry.institution, entry.location].filter(Boolean).join(', ')}</p>
+                  {(entry.detail || entry.bullets.length > 0) && (
+                    <p class="record__detail">
+                      {[entry.detail, ...entry.bullets].filter(Boolean).join('. ')}
+                    </p>
+                  )}
                 </div>
-                <div class="timeline__org">
-                  {entry.institution}
-                  {entry.location && <span class="muted"> · {entry.location}</span>}
-                </div>
-                {entry.detail && <p class="timeline__detail">{entry.detail}</p>}
-                {entry.bullets.length > 0 && (
-                  <ul class="bullets">
-                    {entry.bullets.map((bullet) => (
-                      <li>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
               </li>
             ))}
           </ol>
@@ -84,24 +73,66 @@ const totalTalks = talks.reduce((total, group) => total + group.appearances.leng
   }
 
   {
-    services.length > 0 && (
-      <section class="section">
-        <div class="container">
-          <SectionHead
-            eyebrow="Service"
-            title="Peer review & community"
-            intro="Reviewing for IEEE and ACM venues, judging student research, and serving the university community."
-          />
-          <div class="grid grid--2">
-            {services.map((entry) => (
-              <article class="card card--flat">
-                <div class="timeline__top">
-                  <h3 class="timeline__title">{entry.role}</h3>
-                  {entry.date && <span class="timeline__date">{entry.date}</span>}
+    reviewing.length > 0 && (
+      <section class="section wrap" aria-labelledby="review-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="review-title">
+            Peer review
+          </h2>
+          <ul class="records records--compact col-main">
+            {reviewing.map((entry) => (
+              <li>
+                <p class="record__when">{entry.date}</p>
+                <div class="record__body">
+                  <h3 class="record__title">{entry.org}</h3>
+                  <p class="record__org">
+                    {[entry.role, entry.detail && entry.detail.charAt(0).toLowerCase() + entry.detail.slice(1)]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
                 </div>
-                <div class="timeline__org">{entry.org}</div>
-                {entry.detail && <p class="timeline__detail">{entry.detail}</p>}
-              </article>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    talks.length > 0 && (
+      <section class="section wrap" aria-labelledby="talks-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="talks-title">
+            Talks & posters
+          </h2>
+          <div class="col-main">
+            {talks.map((group) => (
+              <div class="talk">
+                <h3 class="talk__title">{group.title}</h3>
+                <ul class="records">
+                  {group.appearances.map((appearance) => (
+                    <li>
+                      <p class="record__when">{appearance.date}</p>
+                      <div class="record__body">
+                        <p class="record__title">
+                          {appearance.format && <span class="talk__format">{appearance.format}</span>}
+                          {appearance.venue}{appearance.location && <span class="meta">, {appearance.location}</span>}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {group.links.length > 0 && (
+                  <p class="record__links">
+                    {group.links.map((link) => (
+                      <a class="link" href={link.url} target="_blank" rel="noopener">
+                        {link.label}
+                      </a>
+                    ))}
+                  </p>
+                )}
+              </div>
             ))}
           </div>
         </div>
@@ -110,46 +141,24 @@ const totalTalks = talks.reduce((total, group) => total + group.appearances.leng
   }
 
   {
-    talks.length > 0 && (
-      <section class="section">
-        <div class="container">
-          <SectionHead
-            eyebrow="Dissemination"
-            title="Presentations & talks"
-            intro={`${totalTalks} oral presentations, posters, and panels across ${talks.length} lines of work.`}
-          />
-
-          {talks.map((group) => (
-            <div class="talk-group">
-              <h3 class="talk-group__title">{group.title}</h3>
-              <ul class="talk-list">
-                {group.appearances.map((appearance) => (
-                  <li>
-                    {appearance.format && (
-                      <span class="badge badge--accent">
-                        <Icon name={appearance.format.toLowerCase() === 'oral' ? 'mic' : 'book'} size={13} />
-                        {appearance.format}
-                      </span>
-                    )}
-                    <span class="talk-list__where">
-                      {appearance.venue}
-                      {appearance.location && <span class="muted"> · {appearance.location}</span>}
-                    </span>
-                    {appearance.date && <span class="talk-list__when">{appearance.date}</span>}
-                  </li>
-                ))}
-              </ul>
-              {group.links.length > 0 && (
-                <p class="badge-row mt-1">
-                  {group.links.map((link) => (
-                    <a class="btn btn--ghost btn--sm" href={link.url} target="_blank" rel="noopener">
-                      <Icon name="external" size={14} /> {link.label}
-                    </a>
-                  ))}
-                </p>
-              )}
-            </div>
-          ))}
+    community.length > 0 && (
+      <section class="section wrap" aria-labelledby="service-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="service-title">
+            Service & membership
+          </h2>
+          <ul class="records records--compact col-main">
+            {community.map((entry) => (
+              <li>
+                <p class="record__when">{entry.date}</p>
+                <div class="record__body">
+                  <h3 class="record__title">{entry.role}</h3>
+                  <p class="record__org">{entry.org}</p>
+                  {entry.detail && <p class="record__detail">{entry.detail}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     )

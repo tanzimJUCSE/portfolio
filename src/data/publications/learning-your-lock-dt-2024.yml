@@ -1,8 +1,11 @@
 title: "Learning Your Lock: Exploiting Structural Vulnerabilities in Logic Locking"
+short: Learning Your Lock
 authors: Prabuddha Chakraborty, Jonathan Cruz, Rasheed Almazawan, Tanzim Mahfuz, Swarup Bhunia
 venue: IEEE Design & Test
+venueShort: IEEE D&T
 year: 2024
 type: journal
 status: published
+theme: vulnerabilities
 link: https://ieeexplore.ieee.org/abstract/document/10400498
 impactFactor: "1.9"

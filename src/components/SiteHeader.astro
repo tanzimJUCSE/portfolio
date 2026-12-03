@@ -1,9 +1,7 @@
 ---
-import Icon from './Icon.astro';
 import { site } from '../lib/content';
 
 const links = [
-  { href: '/', label: 'Home' },
   { href: '/publications/', label: 'Publications' },
   { href: '/experience/', label: 'Experience' },
   { href: '/awards/', label: 'Awards' },
@@ -12,82 +10,102 @@ const links = [
 ];
 
 const current = `/${Astro.url.pathname.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
-
-const isCurrent = (href: string) => href === current || (href === '/' && current === '/');
+const isHome = current === '/';
 ---
 
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a class="brand" href="/">
-      <span class="brand__mark" aria-hidden="true">{site.initials}</span>
-      <span>{site.name}</span>
-    </a>
+<header class="masthead">
+  <div class="wrap masthead__bar">
+    <a class="masthead__name" href="/" aria-current={isHome ? 'page' : undefined}>{site.name}</a>
 
-    <nav class="nav" id="primary-nav" aria-label="Primary">
-      {
-        links.map((link) => (
-          <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
-            {link.label}
-          </a>
-        ))
-      }
-      {
-        site.cv && (
-          <a href={site.cv} target="_blank" rel="noopener">
-            CV
-          </a>
-        )
-      }
+    <nav class="nav-wide" aria-label="Primary">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={current === link.href ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          site.cv && (
+            <li>
+              <a href={site.cv} target="_blank" rel="noopener">
+                CV
+              </a>
+            </li>
+          )
+        }
+      </ul>
     </nav>
 
-    <div class="header-actions">
-      <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch between dark and light theme">
-        <Icon name="moon" />
-        <Icon name="sun" />
-      </button>
-      <button
-        class="icon-btn nav-toggle"
-        type="button"
-        id="nav-toggle"
-        aria-controls="primary-nav"
-        aria-expanded="false"
-        aria-label="Open menu"
-      >
-        <Icon name="menu" />
-      </button>
-    </div>
+    <button class="theme-toggle" type="button" id="theme-toggle" hidden>Dark</button>
+
+    <details class="nav-menu">
+      <summary>Menu</summary>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="/" aria-current={isHome ? 'page' : undefined}>Home</a></li>
+          {
+            links.map((link) => (
+              <li>
+                <a href={link.href} aria-current={current === link.href ? 'page' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+          {
+            site.cv && (
+              <li>
+                <a href={site.cv} target="_blank" rel="noopener">
+                  CV (PDF)
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+    </details>
   </div>
 </header>
 
 <script is:inline>
   (function () {
-    var themeToggle = document.getElementById('theme-toggle');
-    if (themeToggle) {
-      themeToggle.addEventListener('click', function () {
-        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem('theme', next);
-        } catch (error) {
-          /* private browsing - the choice just will not persist */
-        }
-      });
+    var root = document.documentElement;
+    var button = document.getElementById('theme-toggle');
+    if (!button) return;
+
+    function sync() {
+      var dark = root.dataset.theme === 'dark';
+      button.textContent = dark ? 'Light' : 'Dark';
+      button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
 
-    var navToggle = document.getElementById('nav-toggle');
-    var nav = document.getElementById('primary-nav');
-    if (navToggle && nav) {
-      navToggle.addEventListener('click', function () {
-        var open = nav.dataset.open === 'true';
-        nav.dataset.open = open ? 'false' : 'true';
-        navToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
-        navToggle.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
-      });
+    if (!root.dataset.theme) {
+      root.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    button.hidden = false;
+    sync();
 
-      nav.addEventListener('click', function (event) {
-        if (event.target instanceof HTMLAnchorElement) {
-          nav.dataset.open = 'false';
-          navToggle.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', function () {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('theme', root.dataset.theme);
+      } catch (error) {
+        /* private browsing: the choice just will not persist */
+      }
+      sync();
+    });
+
+    // Close the mobile menu with Escape.
+    var menu = document.querySelector('.nav-menu');
+    if (menu) {
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.open) {
+          menu.open = false;
+          menu.querySelector('summary').focus();
         }
       });
     }

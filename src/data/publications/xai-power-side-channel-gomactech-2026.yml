@@ -1,7 +1,10 @@
 title: XAI Enabled Power Side-Channel Estimation & Mitigation in Sensitive Digital Hardware
+short: XAI power side channels
 authors: Tanzim Mahfuz, Tasneem Suha, Prabuddha Chakraborty
 venue: Government Microcircuit Applications & Critical Technology Conference (GOMACTech)
+venueShort: GOMACTech
 year: 2026
 type: conference
 status: accepted
+theme: side-channels
 restricted: true

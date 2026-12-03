@@ -1,58 +1,53 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-import SectionHead from '../components/SectionHead.astro';
 import { page, awards, certifications } from '../lib/content';
 
 const meta = page('awards', 'Awards & Recognition');
 ---
 
 <BaseLayout title={meta.title} description={meta.intro}>
-  <header class="page-header">
-    <div class="container">
-      <div class="page-header__inner">
-        <span class="eyebrow">{awards.length} awards & grants · {certifications.length} certifications</span>
-        <h1>{meta.title}</h1>
-        {meta.intro && <p>{meta.intro}</p>}
-      </div>
-    </div>
+  <header class="wrap grid page-head">
+    <h1 class="col-full">{meta.title}</h1>
+    {meta.intro && <p class="page-head__intro col-read">{meta.intro}</p>}
   </header>
 
   {
     awards.length > 0 && (
-      <section class="section">
-        <div class="container">
-          <SectionHead eyebrow="Recognition" title="Awards, fellowships & grants" />
-          <div class="grid grid--2">
-            {awards.map((award) => (
-              <article class="card">
-                <div class="badge-row">
-                  <span class="badge badge--accent">
-                    <Icon name="award" size={13} />
-                    {award.year}
-                  </span>
+      <section class="section wrap" aria-labelledby="awards-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="awards-title">
+            Awards, fellowships & grants
+          </h2>
+          <ol class="records col-main">
+            {awards.map((award, index) => (
+              <li>
+                <p class="record__when num">
+                  {String(award.year) !== String(awards[index - 1]?.year) ? award.year : ''}
+                  <span class="sr-only">{String(award.year) === String(awards[index - 1]?.year) ? award.year : ''}</span>
+                </p>
+                <div class="record__body">
+                  <h3 class="record__title">{award.title}</h3>
+                  {award.org && <p class="record__org">{award.org}</p>}
+                  {award.bullets.length > 0 && (
+                    <ul class="record__list">
+                      {award.bullets.map((bullet) => (
+                        <li>{bullet}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {award.links.length > 0 && (
+                    <p class="record__links">
+                      {award.links.map((link) => (
+                        <a class="link" href={link.url} target="_blank" rel="noopener">
+                          {link.label}
+                        </a>
+                      ))}
+                    </p>
+                  )}
                 </div>
-                <h3 class="mt-1">{award.title}</h3>
-                {award.org && <p class="timeline__org">{award.org}</p>}
-                {award.bullets.length > 0 && (
-                  <ul class="bullets">
-                    {award.bullets.map((bullet) => (
-                      <li>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-                {award.links.length > 0 && (
-                  <p class="badge-row mt-1">
-                    {award.links.map((link) => (
-                      <a class="btn btn--ghost btn--sm" href={link.url} target="_blank" rel="noopener">
-                        <Icon name="external" size={14} /> {link.label}
-                      </a>
-                    ))}
-                  </p>
-                )}
-              </article>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
     )
@@ -60,28 +55,29 @@ const meta = page('awards', 'Awards & Recognition');
 
   {
     certifications.length > 0 && (
-      <section class="section section-tinted">
-        <div class="container">
-          <SectionHead
-            eyebrow="Training"
-            title="Professional certifications"
-            intro="Completed coursework and capstone certifications."
-          />
-          <div class="grid grid--3">
+      <section class="section wrap" aria-labelledby="certifications-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="certifications-title">
+            Certifications
+          </h2>
+          <ul class="records records--compact col-main">
             {certifications.map((certification) => (
-              <article class="card card--flat">
-                <h3 style="font-size: var(--step-0)">{certification.title}</h3>
-                {certification.issuer && <p class="muted">{certification.issuer}</p>}
-                {certification.link && (
-                  <p class="mt-1">
-                    <a class="btn btn--ghost btn--sm" href={certification.link} target="_blank" rel="noopener">
-                      <Icon name="external" size={14} /> View credential
-                    </a>
-                  </p>
-                )}
-              </article>
+              <li>
+                <p class="record__when">{certification.issuer}</p>
+                <div class="record__body">
+                  <h3 class="record__title">
+                    {certification.link ? (
+                      <a href={certification.link} target="_blank" rel="noopener">
+                        {certification.title}
+                      </a>
+                    ) : (
+                      certification.title
+                    )}
+                  </h3>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
     )

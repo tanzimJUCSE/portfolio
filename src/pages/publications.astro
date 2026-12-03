@@ -1,95 +1,116 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-import SectionHead from '../components/SectionHead.astro';
-import PublicationItem from '../components/PublicationItem.astro';
+import Bib from '../components/Bib.astro';
+import Authors from '../components/Authors.astro';
 import {
   site,
   page,
   publishedWork,
-  underReview,
+  inProgress,
   patents,
   venues,
-  splitAuthors,
   TYPE_LABELS,
   type PublicationType,
 } from '../lib/content';
 
 const meta = page('publications', 'Publications');
+const scholar = site.links.find((link) => link.icon === 'scholar');
 
+const years = [...new Set(publishedWork.map((pub) => String(pub.year)))];
 const availableTypes = (['journal', 'conference', 'workshop', 'other'] as PublicationType[]).filter((type) =>
   publishedWork.some((pub) => pub.type === type)
 );
-
-const scholar = site.links.find((link) => link.icon === 'scholar');
+const filterLabels: Record<PublicationType, string> = {
+  journal: 'Journal articles',
+  conference: 'Conference papers',
+  workshop: 'Workshop papers',
+  other: 'Other',
+};
 ---
 
 <BaseLayout title={meta.title} description={meta.intro}>
-  <header class="page-header">
-    <div class="container">
-      <div class="page-header__inner">
-        <span class="eyebrow">{publishedWork.length} published · {underReview.length} under review · {patents.length} patent filings</span>
-        <h1>{meta.title}</h1>
-        {meta.intro && <p>{meta.intro}</p>}
-        <div class="btn-row mt-1">
-          {
-            scholar && (
-              <a class="btn btn--ghost btn--sm" href={scholar.url} target="_blank" rel="noopener">
-                <Icon name="scholar" size={15} /> Google Scholar
-              </a>
-            )
-          }
-          {
-            site.cv && (
-              <a class="btn btn--ghost btn--sm" href={site.cv} target="_blank" rel="noopener">
-                <Icon name="download" size={15} /> Download CV
-              </a>
-            )
-          }
-        </div>
-      </div>
+  <header class="wrap grid page-head">
+    <h1 class="col-full">{meta.title}</h1>
+    <div class="col-read">
+      {meta.intro && <p class="page-head__intro">{meta.intro}</p>}
+      <p class="page-head__links">
+        {
+          scholar && (
+            <a class="link" href={scholar.url} target="_blank" rel="noopener">
+              Google Scholar profile
+            </a>
+          )
+        }
+        {
+          site.cv && (
+            <a class="link" href={site.cv} target="_blank" rel="noopener">
+              CV (PDF)
+            </a>
+          )
+        }
+        <a class="link" href="#in-progress">In progress</a>
+        <a class="link" href="#patents">Patents</a>
+      </p>
     </div>
   </header>
 
-  <section class="section">
-    <div class="container">
-      {
-        availableTypes.length > 1 && (
-          <div class="filters" role="group" aria-label="Filter publications by type">
-            <span class="filters__label">Filter</span>
-            <button class="chip" type="button" data-filter="all" aria-pressed="true">
-              All ({publishedWork.length})
+  {
+    availableTypes.length > 1 && (
+      <div class="wrap grid" style="margin-top: var(--s-7)">
+        <div class="col-main filter" role="group" aria-label="Filter publications by type">
+          <span class="filter__label">Show</span>
+          <button type="button" data-filter="all" aria-pressed="true">
+            All <span class="num">({publishedWork.length})</span>
+          </button>
+          {availableTypes.map((type) => (
+            <button type="button" data-filter={type} aria-pressed="false">
+              {filterLabels[type]} <span class="num">({publishedWork.filter((pub) => pub.type === type).length})</span>
             </button>
-            {availableTypes.map((type) => (
-              <button class="chip" type="button" data-filter={type} aria-pressed="false">
-                {TYPE_LABELS[type]} ({publishedWork.filter((pub) => pub.type === type).length})
-              </button>
-            ))}
-          </div>
-        )
-      }
+          ))}
+          <span class="sr-only" id="filter-status" aria-live="polite" />
+        </div>
+      </div>
+    )
+  }
 
-      <ul class="pub-list" id="publication-list">
-        {publishedWork.map((pub) => <PublicationItem pub={pub} showStatus />)}
-      </ul>
-      <p class="muted mt-2" id="no-results" hidden>No publications match that filter.</p>
-    </div>
-  </section>
+  <div id="publication-list">
+    {
+      years.map((year) => (
+        <section class="wrap year-group" aria-labelledby={`year-${year}`} data-year-group>
+          <div class="grid">
+            <h2 class="year-num col-margin" id={`year-${year}`}>
+              {year}
+            </h2>
+            <ol class="bibs col-main">
+              {publishedWork
+                .filter((pub) => String(pub.year) === year)
+                .map((pub) => (
+                  <Bib pub={pub} />
+                ))}
+            </ol>
+          </div>
+        </section>
+      ))
+    }
+  </div>
 
   {
-    underReview.length > 0 && (
-      <section class="section">
-        <div class="container">
-          <SectionHead
-            eyebrow="In progress"
-            title="Under peer review"
-            intro="Manuscripts currently submitted and awaiting decision."
-          />
-          <ul class="pub-list">
-            {underReview.map((pub) => (
-              <PublicationItem pub={pub} />
-            ))}
-          </ul>
+    inProgress.length > 0 && (
+      <section class="section wrap" id="in-progress" aria-labelledby="in-progress-title">
+        <div class="grid">
+          <div class="col-margin">
+            <h2 class="section__label" id="in-progress-title">
+              In progress
+            </h2>
+          </div>
+          <div class="col-main">
+            <p class="meta" style="font-size: var(--t-sm)">Manuscripts under review or in preparation.</p>
+            <ol class="bibs">
+              {inProgress.map((pub) => (
+                <Bib pub={pub} />
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
     )
@@ -97,63 +118,44 @@ const scholar = site.links.find((link) => link.icon === 'scholar');
 
   {
     patents.length > 0 && (
-      <section class="section section-tinted">
-        <div class="container">
-          <SectionHead
-            eyebrow="Intellectual property"
-            title="Patent applications"
-            intro="Provisional applications filed with academic and industry partners."
-          />
-          <div class="grid grid--2">
+      <section class="section wrap" id="patents" aria-labelledby="patents-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="patents-title">
+            Patent applications
+          </h2>
+          <ol class="records col-main">
             {patents.map((patent) => (
-              <article class="card">
-                <div class="badge-row">
-                  <span class="badge badge--accent">{patent.status}</span>
-                  {patent.year && <span class="badge">{patent.year}</span>}
-                </div>
-                <h3 class="mt-1">
-                  {patent.link ? (
-                    <a href={patent.link} target="_blank" rel="noopener">
-                      {patent.title}
-                    </a>
-                  ) : (
-                    patent.title
+              <li>
+                <p class="record__when num">
+                  {patent.number && <>No. {patent.number}</>}
+                  {patent.year && (
+                    <>
+                      <br />
+                      {patent.year}
+                    </>
                   )}
-                </h3>
-                {patent.inventors && (
-                  <p class="pub__authors mt-1">
-                    {splitAuthors(patent.inventors).map((part) =>
-                      part.isMe ? <span class="me">{part.text}</span> : part.text
+                </p>
+                <div class="record__body">
+                  <h3 class="record__title">
+                    {patent.link ? (
+                      <a href={patent.link} target="_blank" rel="noopener">
+                        {patent.title}
+                      </a>
+                    ) : (
+                      patent.title
+                    )}
+                  </h3>
+                  <Authors class="record__detail" authors={patent.inventors} />
+                  <p class="record__org">
+                    {patent.status}
+                    {patent.note && (
+                      <>
+                        <br />
+                        {patent.note}
+                      </>
                     )}
                   </p>
-                )}
-                <p class="muted">
-                  {patent.number && <>Application no. {patent.number}</>}
-                  {patent.number && patent.note && <> · </>}
-                  {patent.note}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  {
-    venues.length > 0 && (
-      <section class="section">
-        <div class="container">
-          <SectionHead
-            eyebrow="Where this work appears"
-            title="Publication venues"
-            intro="Journals and conferences where I have published, with their standing in the field."
-          />
-          <ol class="numbered">
-            {venues.map((venue) => (
-              <li>
-                <strong>{venue.name}</strong>
-                {venue.note && <p class="muted">{venue.note}</p>}
+                </div>
               </li>
             ))}
           </ol>
@@ -162,33 +164,60 @@ const scholar = site.links.find((link) => link.icon === 'scholar');
     )
   }
 
+  {
+    venues.length > 0 && (
+      <section class="section wrap" id="venues" aria-labelledby="venues-title">
+        <div class="grid">
+          <h2 class="section__label col-margin" id="venues-title">
+            Where the work appears
+          </h2>
+          <ul class="records records--compact col-main">
+            {venues.map((venue) => (
+              <li>
+                <div class="record__body" style="grid-column: 1 / -1">
+                  <h3 class="record__title">{venue.name}</h3>
+                  {venue.note && <p class="record__org">{venue.note}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
   <script is:inline>
     (function () {
-    var chips = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
-    var list = document.getElementById('publication-list');
-    var empty = document.getElementById('no-results');
-    if (!chips.length || !list) return;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+      var list = document.getElementById('publication-list');
+      var status = document.getElementById('filter-status');
+      if (!buttons.length || !list) return;
 
-    var items = Array.prototype.slice.call(list.querySelectorAll('.pub'));
+      var groups = Array.prototype.slice.call(list.querySelectorAll('[data-year-group]'));
 
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        var value = chip.getAttribute('data-filter');
-        var shown = 0;
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var value = button.getAttribute('data-filter');
+          var shown = 0;
 
-        chips.forEach(function (other) {
-          other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+          buttons.forEach(function (other) {
+            other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+          });
+
+          groups.forEach(function (group) {
+            var visible = 0;
+            group.querySelectorAll('.bib').forEach(function (item) {
+              var match = value === 'all' || item.getAttribute('data-type') === value;
+              item.hidden = !match;
+              if (match) visible++;
+            });
+            group.hidden = visible === 0;
+            shown += visible;
+          });
+
+          if (status) status.textContent = shown + (shown === 1 ? ' publication shown' : ' publications shown');
         });
-
-        items.forEach(function (item) {
-          var match = value === 'all' || item.getAttribute('data-type') === value;
-          item.hidden = !match;
-          if (match) shown++;
-        });
-
-        if (empty) empty.hidden = shown !== 0;
       });
-    });
     })();
   </script>
 </BaseLayout>

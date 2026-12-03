@@ -1,22 +1,42 @@
 - role: Reviewer
+  org: IEEE Transactions on Information Forensics and Security (TIFS)
+  detail: ""
+  date: ""
+
+- role: Reviewer
+  org: IEEE Transactions on Computers
+  detail: ""
+  date: ""
+
+- role: Reviewer
+  org: IEEE Transactions on Machine Learning in Communications and Networking
+  detail: Article on machine learning
+  date: August 2026
+
+- role: Reviewer
   org: Journal of Electronic Testing
   detail: Article on power side-channel analysis
   date: October 2025
 
 - role: Reviewer
-  org: ACM Transactions on Design Automation of Electronic Systems
-  detail: Article on hardware obfuscation
+  org: ACM Transactions on Design Automation of Electronic Systems (TODAES)
+  detail: Two articles, including one on hardware obfuscation
   date: June 2025
-
-- role: Reviewer
-  org: IEEE Transactions on Very Large Scale Integration Systems
-  detail: Article on hardware Trojans
-  date: January 2025
 
 - role: Reviewer
   org: IEEE Access
   detail: Article on hardware Trojans
   date: February 2025
+
+- role: Reviewer
+  org: IEEE Transactions on Very Large Scale Integration (VLSI) Systems
+  detail: Article on hardware Trojans
+  date: January 2025
+
+- role: Student Reviewer
+  org: NAACL, Association for Computational Linguistics
+  detail: ""
+  date: ""
 
 - role: Judge, Undergraduate Research
   org: University of Maine Student Symposium

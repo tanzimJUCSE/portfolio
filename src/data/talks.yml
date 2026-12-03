@@ -1,3 +1,12 @@
+- title: >-
+    MAGE: Conjuring Boolean Masking Gadgets with Large Language Models for Side-Channel Leakage
+    Reduction
+  appearances:
+    - format: Paper presentation
+      venue: IEEE Cyber Awareness and Research Symposium (CARS)
+      location: University of North Dakota
+      date: October 2026
+
 - title: "POLARIS: Explainable Artificial Intelligence for Mitigating Power Side-Channel Leakage"
   appearances:
     - format: Oral

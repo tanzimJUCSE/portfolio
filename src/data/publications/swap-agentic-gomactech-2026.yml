@@ -1,7 +1,10 @@
 title: LLM-Orchestrated Agentic AI Framework for SWaP Aware Microelectronics Security
+short: SWaP-aware agents
 authors: Tanzim Mahfuz, Tasneem Suha, Prabuddha Chakraborty
 venue: Government Microcircuit Applications & Critical Technology Conference (GOMACTech)
+venueShort: GOMACTech
 year: 2026
 type: conference
 status: accepted
+theme: agentic
 restricted: true

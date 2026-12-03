@@ -1,0 +1,86 @@
+# Research themes shown on the homepage, in this order.
+# Each publication and patent names one theme by its key.
+- key: vulnerabilities
+  title: Explaining hardware vulnerabilities
+  summary: >-
+    Chips are designed and manufactured across a global supply chain, where designs can be reverse
+    engineered, cloned, or modified with hardware Trojans. This work uses graph learning and
+    explainable AI to find those weaknesses in gate-level designs, and to report which structures led
+    to each decision so that engineers can act on it.
+  figure: /media/research/salty-framework.webp
+  figureAlt: >-
+    Diagram of the SALTY pipeline. Digital designs are converted to gate representations, features
+    and a graph are extracted, a graph neural network with attention layers and a jumping-knowledge
+    mechanism is trained by message passing, and an explainer scores features to refine which wires
+    are predicted as Trojan wires.
+  caption: "The SALTY framework: input/output, feature extraction, graph neural network, and post-processing."
+  source: SALTY, IEEE VLSI Test Symposium 2025. arXiv:2502.14116, Fig. 1.
+  sourceLink: https://arxiv.org/abs/2502.14116
+  layout: wide
+  note: ""
+
+- key: side-channels
+  title: Mitigating side-channel leakage
+  summary: >-
+    Power and timing side channels let an attacker infer secrets, such as encryption keys, from how a
+    device or program behaves. This work locates that leakage and repairs it: inserting masking
+    guided by explainable AI, generating Boolean masking gadgets with large language models, and
+    fixing timing imbalances in software using measurements from the device it will run on.
+  figure: /media/research/polaris-tvla.webp
+  figureAlt: >-
+    Scatter plot of TVLA leakage per gate index for the des3 design. Before masking, many gates sit
+    above the leakage threshold of 4.5. After masking with POLARIS, nearly all gates fall below it.
+  caption: >-
+    TVLA values before and after masking in the des3 design. Gates exceeding the threshold (±4.5) are
+    considered leaky.
+  source: POLARIS, Design Automation Conference 2025. arXiv:2507.22177, Fig. 4.
+  sourceLink: https://arxiv.org/abs/2507.22177
+  layout: side
+  note: ""
+
+- key: agentic
+  title: Agentic AI for secure hardware design
+  summary: >-
+    Language-model agents that plan, use tools, and check their own work, applied to secure hardware
+    design: optimizing designs for security under size, weight, and power constraints, and estimating
+    how difficult it is to migrate a design from one process design kit to another.
+  figure: ""
+  figureAlt: ""
+  caption: ""
+  source: ""
+  sourceLink: ""
+  layout: wide
+  note: >-
+    The cross-PDK migration framework is a provisional patent application filed jointly with IN2FAB
+    Technology, and an option agreement for licensing it has been executed.
+
+- key: ai-security
+  title: Security of AI systems
+  summary: >-
+    The same scrutiny, turned on AI itself: synthesizing adversarial examples that are both effective
+    and hard to perceive, and measuring how harm amplifies when several LLM agents interact.
+  figure: /media/research/dash-perturbations.webp
+  figureAlt: >-
+    Two example images, an iguana and a church, each shown original and after three adversarial
+    attacks with zoomed insets. The insets show visible noise from DiffAttack and AdvAD, while the
+    DASH result looks closest to the original.
+  caption: >-
+    Comparative visualization of adversarial perturbations across multiple attack methods, including
+    DASH (labelled DAASH in the preprint).
+  source: DASH, IEEE/CVF CVPR 2026. arXiv:2508.13309, Fig. 1.
+  sourceLink: https://arxiv.org/abs/2508.13309
+  layout: wide
+  note: ""
+
+- key: surveys
+  title: Surveys and earlier work
+  summary: >-
+    Reviews of cybersecurity in distributed energy systems and in microelectronics, and
+    natural-language-processing research from my undergraduate studies.
+  figure: ""
+  figureAlt: ""
+  caption: ""
+  source: ""
+  sourceLink: ""
+  layout: compact
+  note: ""

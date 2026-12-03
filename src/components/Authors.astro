@@ -1,0 +1,19 @@
+---
+import { splitAuthors } from '../lib/content';
+
+interface Props {
+  authors: string;
+  class?: string;
+}
+
+const { authors, class: className } = Astro.props;
+const parts = splitAuthors(authors);
+---
+
+{
+  parts.length > 0 && (
+    <p class={className}>
+      {parts.map((part) => (part.isMe ? <span class="me">{part.text}</span> : part.text))}
+    </p>
+  )
+}

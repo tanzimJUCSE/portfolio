@@ -1,11 +1,18 @@
 title: >-
   DISARM: Target Electronic Device Informed Mitigation of Software Runtime Side Channel
   Vulnerabilities
+short: DISARM
 authors: Tasneem Suha, Tanzim Mahfuz, Rima Asmar Awad, Prabuddha Chakraborty
 venue: IEEE Transactions on Information Forensics and Security (TIFS)
+venueShort: IEEE TIFS
 year: 2026
 type: journal
 status: published
+theme: side-channels
 link: https://ieeexplore.ieee.org/abstract/document/11579425
 impactFactor: "8.7"
 featured: true
+summary: >-
+  A joint hardware–software method for timing side channels in programs. It uses timing measured on
+  real embedded devices to generate targeted software fixes, avoiding the over- and under-fixing of
+  device-agnostic approaches, and is validated on 22 benchmarks across five embedded and edge devices.

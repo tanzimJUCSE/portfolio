@@ -1,10 +1,17 @@
 title: "DERMS Cybersecurity Scenarios, Trends, and Potential Technologies: A Review"
+short: DERMS review
 authors: >-
   Niroop Sugunaraj, et al., Tanzim Mahfuz, Prabuddha Chakraborty, et al., Prakash Ranganathan
 venue: IEEE Communications Surveys & Tutorials
+venueShort: IEEE COMST
 year: 2024
 type: journal
 status: published
+theme: surveys
 link: https://ieeexplore.ieee.org/document/10858368
 impactFactor: "50.6"
 featured: true
+summary: >-
+  A review of cybersecurity in distributed energy resource management systems: architectures,
+  protocols, realistic threat scenarios, and the threats at each level of the IEEE 1547.3 framework,
+  with directions such as zero-trust architectures.

@@ -1,0 +1,48 @@
+---
+import { imageSize } from '../lib/content';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  source?: string;
+  sourceLink?: string;
+  number?: number;
+}
+
+const { src, alt, caption, source, sourceLink, number } = Astro.props;
+const size = imageSize(src);
+---
+
+<figure class="plate">
+  <a class="plate__frame" href={src} target="_blank" rel="noopener">
+    <img
+      src={src}
+      alt={alt}
+      width={size?.width}
+      height={size?.height}
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="sr-only">(opens the full-size figure)</span>
+  </a>
+  {
+    (caption || source) && (
+      <figcaption>
+        <span class="plate__label">Fig.{number ? ` ${number}` : ''}</span>
+        {caption}
+        {source && (
+          <span class="plate__source meta">
+            {sourceLink ? (
+              <a href={sourceLink} target="_blank" rel="noopener">
+                {source}
+              </a>
+            ) : (
+              source
+            )}
+          </span>
+        )}
+      </figcaption>
+    )
+  }
+</figure>
