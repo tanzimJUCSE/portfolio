@@ -1,0 +1,18 @@
+---
+/*
+  A venue and its standing as one two-part tag: the venue in blue, the
+  impact factor or CORE rank in amber. This is the main "where it appeared
+  and how good that is" signal across the site.
+*/
+interface Props {
+  venue: string;
+  metric?: string;
+}
+
+const { venue, metric } = Astro.props;
+const title = metric?.startsWith('IF ') ? `Impact factor ${metric.slice(3)}` : metric;
+---
+
+<span class="tagpair">
+  <span class="tag tag--venue">{venue}</span>{metric && <span class="tag tag--metric" title={title}>{metric}</span>}
+</span>

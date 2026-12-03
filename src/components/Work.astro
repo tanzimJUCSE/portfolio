@@ -5,7 +5,8 @@
   since the full record is one click away on the publications page.
 */
 import Authors from './Authors.astro';
-import { STATUS_LABELS, isOut, linkLabel, subtitle, type Publication } from '../lib/content';
+import VenueTag from './VenueTag.astro';
+import { STATUS_LABELS, isOut, linkLabel, metric, subtitle, type Publication } from '../lib/content';
 
 interface Props {
   pub: Publication;
@@ -14,16 +15,14 @@ interface Props {
 const { pub } = Astro.props;
 const venue = pub.venueShort || pub.venue;
 const linkable = pub.link !== '' && !pub.restricted;
-const rank = pub.coreRank ? `CORE ${pub.coreRank}` : pub.impactFactor ? `Impact factor ${pub.impactFactor}` : '';
 const full = pub.featured;
 ---
 
 <li class:list={['work', !full && 'work--compact']}>
   <p class="work__tag">
     <a class="work__short" href={`/publications/#${pub.slug}`}>{pub.short || venue}</a>
-    <span class="meta">{venue} <span class="num">{pub.year}</span></span>
-    {!isOut(pub) && <span class="meta"><i>{STATUS_LABELS[pub.status]}</i></span>}
-    {rank && isOut(pub) && <span class="meta">{rank}</span>}
+    <VenueTag venue={`${venue} ${pub.year}`} metric={isOut(pub) ? metric(pub) : ''} />
+    {!isOut(pub) && <span class="tag tag--muted">{STATUS_LABELS[pub.status]}</span>}
   </p>
   <div class="work__body">
     <h3 class="work__title">{subtitle(pub)}</h3>

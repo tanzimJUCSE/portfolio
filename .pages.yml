@@ -57,19 +57,19 @@ content:
       - name: tagline
         label: Homepage statement
         type: text
-        description: The large sentence at the top of the homepage. Keep it to one sentence.
+        description: >-
+          The large sentence at the top of the homepage. Keep it to one sentence. Wrap a phrase in
+          **double asterisks** to colour it green.
       - name: intro
         label: Homepage introduction
         type: text
-        description: >-
-          One or two sentences under the statement: where you work and what your methods do. Wrap
-          a name in **double asterisks** to bold it.
+        description: Optional extra sentence under the statement. Currently empty on purpose; leave it empty to keep the homepage short.
       - name: highlights
-        label: Homepage highlights
+        label: Homepage numbers
         type: object
         description: >-
-          The three or four facts a visitor should leave with. One line each. Keep them factual:
-          venues, numbers, award names.
+          The big coloured numbers under your links (papers, patents, awards). Each has a number, a
+          label, and one fact per line.
         list:
           collapsible:
             collapsed: true
@@ -78,19 +78,38 @@ content:
           - name: label
             label: Label
             type: string
-            description: One word, e.g. Papers, Patents, Awards.
+            description: The words beside the number, e.g. "papers", "patents filed", "awards & grants".
+          - name: count
+            label: Number
+            type: select
+            description: >-
+              Counted automatically from your entries, so it never goes stale. Choosing "Papers" also
+              lists the venues of your featured papers as coloured tags.
+            options:
+              values:
+                - { name: papers, label: Papers (published or accepted) }
+                - { name: first-author, label: First-author papers }
+                - { name: patents, label: Patents }
+                - { name: awards, label: Awards & grants }
+                - { name: talks, label: Talks & posters }
+          - name: value
+            label: Number (typed by hand)
+            type: string
+            description: Only used when no automatic number is chosen above.
           - name: text
-            label: Text
+            label: Facts
             type: text
-            description: One line. Wrap the names that matter in **double asterisks** to bold them.
+            description: >-
+              One fact per line. Wrap what matters in **double asterisks** to bold it. You can write
+              {firstAuthor}, {papers}, {patents}, {awards} or {talks} to insert a live count.
           - name: link
             label: Link
             type: string
-            description: Optional. Where the label leads, e.g. /publications/ or /awards/.
+            description: Optional. Where the number leads, e.g. /publications/ or /awards/.
       - name: availability
         label: Availability
         type: string
-        description: A short line under the highlights, e.g. "Open to internships and collaborations." Leave empty to hide it.
+        description: The green line under the statement, e.g. "Open to internships and collaborations." Leave empty to hide it.
       - name: bio
         label: About me
         type: text

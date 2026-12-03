@@ -8,10 +8,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ResearchMap from '../components/ResearchMap.astro';
 import Feed from '../components/Feed.astro';
 import Pick from '../components/Pick.astro';
+import Icon from '../components/Icon.astro';
+import VenueTag from '../components/VenueTag.astro';
 import {
   site,
   page,
   news,
+  ledger,
+  featuredVenues,
   selectedWork,
   publishedWork,
   inProgress,
@@ -25,6 +29,7 @@ const research = page('research', 'Research');
 const latest = news.slice(0, 6);
 const cvSize = site.cv ? fileSize(site.cv) : '';
 const photo = site.photo ? picture(site.photo) : undefined;
+const labName = site.lab.split(/\s[—–-]\s/)[0];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const tally = [
@@ -35,23 +40,14 @@ const tally = [
 ---
 
 <BaseLayout>
-  <section class="wrap grid opening" aria-labelledby="name">
-    <div class="opening__id">
-      <h1 class="opening__name" id="name">{site.name}</h1>
-      <p class="opening__role">
-        {site.role}{site.affiliation && <>, {site.affiliation}</>}
-      </p>
-    </div>
-
-    {site.tagline && <p class="statement">{site.tagline}</p>}
-
+  <section class="wrap hero" aria-labelledby="name">
     {
       photo && (
-        <figure class="opening__portrait">
+        <figure class="hero__portrait">
           <img
             src={photo.src}
             srcset={photo.srcset}
-            sizes={photo.srcset ? '(min-width: 900px) 22vw, 17rem' : undefined}
+            sizes={photo.srcset ? '(min-width: 900px) 22vw, 5rem' : undefined}
             alt={`Portrait of ${site.name}`}
             width={photo.width}
             height={photo.height}
@@ -61,56 +57,97 @@ const tally = [
       )
     }
 
-    <ul class="opening__links" aria-label="Contact and profiles">
+    <div class="hero__text">
+      <h1 class="hero__name" id="name">{site.name}</h1>
+      <p class="hero__role">
+        {site.role}{site.affiliation && <>, {site.affiliation}</>}
+      </p>
       {
-        site.email && (
-          <li>
-            <a class="link" href={`mailto:${site.email}`}>
-              {site.email}
-            </a>
-          </li>
-        )
-      }
-      {
-        site.cv && (
-          <li>
-            <a class="link" href={site.cv} target="_blank" rel="noopener">
-              CV
-            </a>
-            <span class="meta"> PDF{cvSize && `, ${cvSize}`}</span>
-          </li>
-        )
-      }
-      {
-        site.links.map((link) => (
-          <li>
-            <a class="link" href={link.url} target="_blank" rel="noopener me">
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="opening__intro">
-      {site.intro && <p set:html={inline(site.intro)} />}
-
-      {
-        site.highlights.length > 0 && (
-          <dl class="highlights">
-            {site.highlights.map((item) => (
-              <div>
-                <dt>{item.link ? <a href={item.link}>{item.label}</a> : item.label}</dt>
-                <dd set:html={inline(item.text)} />
-              </div>
-            ))}
-          </dl>
+        (labName || site.advisor) && (
+          <p class="hero__role">{[labName, site.advisor && `advised by ${site.advisor}`].filter(Boolean).join(', ')}</p>
         )
       }
 
-      {site.availability && <p class="opening__avail">{site.availability}</p>}
+      {site.tagline && <p class="statement" set:html={inline(site.tagline)} />}
+      {site.intro && <p class="hero__intro" set:html={inline(site.intro)} />}
+
+      {
+        site.availability && (
+          <p class="hero__avail">
+            <span class="hero__dot" aria-hidden="true" />
+            {site.availability}
+          </p>
+        )
+      }
+
+      <ul class="hero__links" aria-label="Contact and profiles">
+        {
+          site.cv && (
+            <li>
+              <a class="btn" href={site.cv} target="_blank" rel="noopener">
+                <Icon name="pdf" /> Download CV
+                {cvSize && <span class="btn__note">{cvSize}</span>}
+              </a>
+            </li>
+          )
+        }
+        {
+          site.email && (
+            <li>
+              <a class="iconlink" href={`mailto:${site.email}`}>
+                <Icon name="mail" /> {site.email}
+              </a>
+            </li>
+          )
+        }
+        {
+          site.links.map((link) => (
+            <li>
+              <a class="iconlink" href={link.url} target="_blank" rel="noopener me">
+                <Icon name={link.icon} /> {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
+
+  {
+    ledger.length > 0 && (
+      <section class="wrap ledger" aria-label="At a glance">
+        {ledger.map((item) => (
+          <div class={`ledger__item tone-${item.tone}`}>
+            <p class="ledger__head">
+              {item.link ? (
+                <a href={item.link}>
+                  <span class="ledger__value">{item.value}</span> <span class="ledger__label">{item.label}</span>
+                </a>
+              ) : (
+                <>
+                  <span class="ledger__value">{item.value}</span> <span class="ledger__label">{item.label}</span>
+                </>
+              )}
+            </p>
+            {item.lines.length > 0 && (
+              <ul class="ledger__facts">
+                {item.lines.map((line) => (
+                  <li set:html={inline(line)} />
+                ))}
+              </ul>
+            )}
+            {item.venues && featuredVenues.length > 0 && (
+              <p class="ledger__venues">
+                {featuredVenues.map((venue) => (
+                  <VenueTag venue={venue.name} metric={venue.metric} />
+                ))}
+              </p>
+            )}
+          </div>
+        ))}
+      </section>
+    )
+  }
 
   {
     latest.length > 0 && (
@@ -126,6 +163,9 @@ const tally = [
                 All updates
               </a>
               <span class="meta"> {news.length} so far</span>
+              <a class="iconlink iconlink--quiet" href="/updates/rss.xml">
+                <Icon name="rss" /> RSS
+              </a>
             </p>
           </div>
         </div>

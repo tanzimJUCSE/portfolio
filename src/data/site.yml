@@ -10,23 +10,27 @@ email: tanzim.mahfuz@maine.edu
 showPhone: false
 photo: /media/profile.jpg
 cv: /media/Tanzim_Mahfuz_CV.pdf
-tagline: I build explainable AI for hardware security, and study the security
-  and safety of AI systems themselves.
-intro: I work in the **SIEGE Lab** at the University of Maine with Dr. Prabuddha
-  Chakraborty. My methods detect hardware Trojans, reduce side-channel leakage,
-  and expose weak logic locking in chip designs, and they explain each decision.
+tagline: I build **explainable AI** for **hardware security**, and study the
+  security and safety of AI systems themselves.
+intro: ""
 highlights:
-  - label: Papers
-    text: First author in **IEEE TIFS**, **DAC**, and **IEEE VTS**; co-author at
-      **CVPR 2026**.
+  - label: papers
+    count: papers
+    text: |-
+      **{firstAuthor}** as first author
     link: /publications/
-  - label: Patents
-    text: Co-inventor on **three provisional applications**, one under a
-      licensing option with IN2FAB Technology.
+  - label: patents filed
+    count: patents
+    text: |-
+      **1** under a licensing option with IN2FAB Technology
+      **2 papers** published from one of them
     link: /publications/#patents
-  - label: Awards
-    text: "**DAC Young Fellow** 2025, **1st place** in the NYU logic locking
-      competition 2023, **national 3MT finalist** 2026."
+  - label: awards & grants
+    count: awards
+    text: |-
+      **DAC Young Fellow**, 2025
+      **1st place**, NYU logic locking competition, 2023
+      **National 3MT finalist**, 2026
     link: /awards/
 availability: Open to internships, full-time roles, and research collaborations.
 bio: |

@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { site, fileSize } from '../lib/content';
 
 const now = new Date();
@@ -22,8 +23,8 @@ const cvSize = site.cv ? fileSize(site.cv) : '';
             <div>
               <dt>Email</dt>
               <dd>
-                <a class="link" href={`mailto:${site.email}`}>
-                  {site.email}
+                <a class="iconlink" href={`mailto:${site.email}`}>
+                  <Icon name="mail" /> {site.email}
                 </a>
               </dd>
             </div>
@@ -34,8 +35,8 @@ const cvSize = site.cv ? fileSize(site.cv) : '';
             <div>
               <dt>Curriculum vitae</dt>
               <dd>
-                <a class="link" href={site.cv} target="_blank" rel="noopener">
-                  Download PDF
+                <a class="iconlink" href={site.cv} target="_blank" rel="noopener">
+                  <Icon name="pdf" /> Download PDF
                 </a>
                 {cvSize && <span class="meta"> {cvSize}</span>}
               </dd>
@@ -50,8 +51,8 @@ const cvSize = site.cv ? fileSize(site.cv) : '';
                 <ul>
                   {site.links.map((link) => (
                     <li>
-                      <a class="link" href={link.url} target="_blank" rel="noopener me">
-                        {link.label}
+                      <a class="iconlink" href={link.url} target="_blank" rel="noopener me">
+                        <Icon name={link.icon} /> {link.label}
                       </a>
                     </li>
                   ))}

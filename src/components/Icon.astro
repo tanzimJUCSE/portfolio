@@ -1,0 +1,24 @@
+---
+/* A small inline icon. Paths come from Font Awesome Free (CC BY 4.0), see src/lib/icons.ts. */
+import { icons } from '../lib/icons';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const icon = icons[name] ?? icons.link;
+---
+
+<svg
+  class:list={['icon', className]}
+  viewBox={`0 0 ${icon.w} ${icon.h}`}
+  width="1em"
+  height="1em"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={icon.d}></path>
+</svg>

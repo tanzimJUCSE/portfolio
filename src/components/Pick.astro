@@ -1,9 +1,10 @@
 ---
 /*
-  A selected paper on the home page: thumbnail, name, venue, one line.
+  A selected paper on the home page: thumbnail, name, coloured venue tag, title, links.
   Built to be read in a couple of seconds. The full record is one click away.
 */
-import { isFirstAuthor, linkLabel, picture, type Publication } from '../lib/content';
+import VenueTag from './VenueTag.astro';
+import { isFirstAuthor, linkLabel, metric, picture, subtitle, type Publication } from '../lib/content';
 
 interface Props {
   pub: Publication;
@@ -11,9 +12,9 @@ interface Props {
 
 const { pub } = Astro.props;
 const venue = `${pub.venueShort || pub.venue} ${pub.year}`;
-const rank = pub.coreRank ? `CORE ${pub.coreRank}` : pub.impactFactor ? `Impact factor ${pub.impactFactor}` : '';
 const linkable = pub.link !== '' && !pub.restricted;
 const image = pub.figure ? picture(pub.figure) : undefined;
+const title = subtitle(pub);
 ---
 
 <li class="pick">
@@ -24,7 +25,7 @@ const image = pub.figure ? picture(pub.figure) : undefined;
           <img
             src={image.src}
             srcset={image.srcset}
-            sizes="(min-width: 900px) 22vw, 92vw"
+            sizes="(min-width: 900px) 15vw, (min-width: 560px) 11rem, 92vw"
             alt={pub.figureAlt || `Figure from ${pub.short || pub.title}`}
             width={image.width}
             height={image.height}
@@ -40,13 +41,12 @@ const image = pub.figure ? picture(pub.figure) : undefined;
       <h3 class="pick__name">
         <a href={`/publications/#${pub.slug}`}>{pub.short || pub.title}</a>
       </h3>
-      <p class="pick__venue">
-        <strong>{venue}</strong>
-        {rank && <span>{rank}</span>}
-        {isFirstAuthor(pub) && <span>First author</span>}
+      <p class="pick__tags">
+        <VenueTag venue={venue} metric={metric(pub)} />
+        {isFirstAuthor(pub) && <span class="tag tag--me">First author</span>}
       </p>
     </div>
-    <p class="pick__brief">{pub.brief || pub.summary || pub.title}</p>
+    {pub.short && title !== pub.short && <p class="pick__title">{title}</p>}
     <p class="pick__meta meta">
       {
         linkable && (

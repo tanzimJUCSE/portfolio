@@ -187,20 +187,36 @@ Colours are defined in OKLCH with tinted neutrals: no pure black or grey, no gra
 | `--ink-2` | `oklch(40% .02 255)` | `oklch(80% .012 230)` | Secondary text |
 | `--ink-3` | `oklch(50% .016 255)` | `oklch(70% .012 230)` | Marginalia |
 | `--rule` | `oklch(86% .01 230)` | `oklch(35% .012 245)` | Hairlines |
-| `--accent` | `oklch(46% .105 165)` deep green | `oklch(78% .085 168)` sage | Links, current page, map marks |
-| `--accent-wash` | `oklch(92% .045 165)` | `oklch(35% .045 168)` | Own-name highlight |
 
-Measured WCAG contrast on `--paper`. Light: ink 16.2, ink-2 8.6, ink-3 5.6, accent 6.2. Dark: ink 14.3,
-ink-2 9.4, ink-3 6.6, accent 9.1. Ink on the own-name wash: 13.9 light, 9.0 dark. Re-check these
-numbers if any token changes. Dark mode is deliberately not near-black with a saturated green, which
-is one of the AI default looks.
+Measured WCAG contrast on `--paper`. Light: ink 16.2, ink-2 8.6, ink-3 5.6. Dark: ink 14.3, ink-2 9.4,
+ink-3 6.6. Re-check if a token changes.
 
-**Why green.** In the figures on this site, green marks safe or masked items: non-Trojan nodes in
-SALTY, masked gates in POLARIS. It is also the green of the Bangladesh flag. It is a quiet personal
-signature that is not one of the AI default palettes.
+### Signal colours
 
-Accent budget: links, the current navigation item, map marks and the own-name wash. Nothing else is
-coloured.
+The first version of this redesign used one quiet green and nothing else. The owner's verdict was that
+it did not look good: no colour, nothing to draw the eye to venues, impact factors or numbers. Colour is
+now the main focusing device. There are four signal colours, and **each has one job**:
+
+| Colour | Tokens | Light | Dark | Job |
+| --- | --- | --- | --- | --- |
+| **Green** | `--accent`, `--accent-wash` | `oklch(47% .115 162)` | `oklch(80% .1 165)` | The owner: links, CV button, "First author", own name, statement phrases, section markers, year numerals |
+| **Blue** | `--blue`, `--blue-wash` | `oklch(45% .16 262)` | `oklch(80% .095 262)` | Venues: venue tags, venue names in running text, the papers number |
+| **Orange** | `--amber`, `--amber-wash` | `oklch(50% .14 48)` | `oklch(82% .13 62)` | Standing: impact factor and CORE rank tags, the awards number |
+| **Rose** | `--rose`, `--rose-wash` | `oklch(47% .16 18)` | `oklch(80% .095 18)` | Patents: the patents number |
+
+`--blue-bright`, `--rose-bright` and `--amber-bright` are brighter versions for the large ledger numerals
+and their bars, where 3:1 contrast is enough. Each base colour measures 5.2:1 or better as text on its
+own wash and 5.9:1 or better on the page, in both themes.
+
+**Why green leads.** In the figures on this site, green marks safe or masked items: non-Trojan nodes in
+SALTY, masked gates in POLARIS. It is also the green of the Bangladesh flag.
+
+Rules:
+- A venue is always blue and its standing always orange, everywhere on the site, joined as one two-part
+  tag. Never show an impact factor or CORE rank as plain grey text.
+- Do not introduce a fifth colour, and do not use a signal colour for decoration. No gradients, no
+  purple.
+- Dark mode is slate, not near-black, and the colours are softened there.
 
 ## 6. Space and layout
 
@@ -218,19 +234,21 @@ coloured.
 ### The five-second rule
 
 The home page answers three questions fast: *who is this, why does the work matter, what is new?*
-Everything longer lives one click away. The home page holds four blocks and nothing else:
+Everything longer lives one click away. The home page holds five blocks and nothing else:
 
 | Block | Content | Limit |
 | --- | --- | --- |
-| **Opening** | Name and role, the one-sentence statement, a short intro, the highlights list, availability, links, portrait | Intro: two sentences. Highlights: three or four rows, one line each. The whole block fits the first screen at 1280×800. |
+| **Opening** | Name, role, lab and advisor, the one-sentence statement with its key phrases in green, the availability line, the CV button and icon links, portrait | No descriptive paragraph. The owner removed "My methods detect…": sentences that explain the work in prose do not belong on the home page. |
+| **Ledger** | Three big coloured numbers (papers, patents, awards), each with one fact per line; the papers number also lists the featured venues as tags | Three or four entries, three lines each at most. Numbers are counted from the data. |
 | **Updates** | The newest items of the feed | Six items, one line each. |
-| **Selected work** | Featured papers: thumbnail, short name, venue, one line, links | Six papers at most. No abstracts, no author lists. |
+| **Selected work** | Featured papers: thumbnail, short name, venue tag, "First author", the paper's own title, links | Six papers at most. No abstracts, no written descriptions, no author lists. |
 | **Research** | The research map | The map only. Theme write-ups are on `/research/`. |
 
 Where the depth lives:
 
-- `/research/`: theme write-ups with figures, summaries and paper lists.
-- `/publications/`: the full bibliography, patents and venues.
+- `/research/`: theme write-ups with figures, summaries and paper lists. This is the only place
+  where written descriptions of the work appear.
+- `/publications/`: the full bibliography with venue tags, patents and venues. No summaries.
 - `/updates/`: every update, grouped by year, with an RSS feed at `/updates/rss.xml`.
 - `/experience/`: the full biography, skills, positions, education, reviewing and talks.
 
@@ -251,20 +269,25 @@ or becomes an update.
 
 | Component | Rules |
 | --- | --- |
-| **Header** | Name on the left as the home link; plain-text navigation on the right; current page underlined in accent green; a text theme toggle ("Dark" / "Light"). On mobile a native `<details>` menu, so no JavaScript is required. No sticky glass bar. |
-| **Section** | Hanging label in the margin column, content in columns 4–12. One ink rule on top. |
-| **Highlights** | A short labelled list under the intro (Papers, Patents, Awards). Label in small sans, linking to the full record; text in STIX with the names that matter in bold. Facts only: venues, numbers, award names. No adjectives. |
-| **Feed** (updates) | One line per item: short month and year in sans, then the news in STIX with key names in bold, then an optional link named for its destination. Bold comes from `**double asterisks**` in the data. |
-| **Pick** (selected work) | Thumbnail of a real figure on a white plate, short name as the heading, venue, rank and "First author" on the same line, one plain-English sentence, links. The thumbnail opens the full figure. |
+| **Header** | Green monogram square and name on the left as the home link; plain-text navigation on the right; current page underlined in green; the CV link as a small solid green button; a text theme toggle ("Dark" / "Light"). On mobile a native `<details>` menu, so no JavaScript is required. No sticky glass bar. |
+| **Section** | Hanging label in the margin column, content in columns 4–12. One ink rule on top, with a short green bar above the label. |
+| **Ledger** | Big coloured numbers, one colour per entry (papers blue, patents rose, awards orange), each under a 4px bar of the same colour. Label beside the number, then one fact per line with the key words in bold. Three columns on desktop, stacked on a phone. Facts only: numbers, venues, award names. No adjectives. |
+| **Tag** | A small label with a tinted background: blue for a venue, orange for its impact factor or CORE rank, green for "First author", grey for a status. Venue and standing are joined as one two-part tag (`VenueTag`). 3px radius, sans 650. |
+| **Icon** | Font Awesome Free icons (CC BY 4.0) in front of contact and profile links, the CV button and the RSS link. Icons take the green. They accompany a text label and never replace it. |
+| **Button** | One solid green button style, used only for the CV. |
+| **Feed** (updates) | One line per item: short month and year in sans, then the news in STIX with key names in bold, then an optional link named for its destination. Bold comes from `**double asterisks**` in the data; a bolded venue name turns blue automatically. |
+| **Pick** (selected work) | Thumbnail of a real figure on a white plate, short name as a large heading, venue tag and "First author" tag beside it, the paper's own title, links. The thumbnail opens the full figure. |
+| **Portrait** | The photo sits on a solid green block offset to the lower right. |
 | **Plate** (figure) | Real paper figure on `--plate`, 1px rule border, `1rem` padding. Caption below with the label "Fig." in Archivo semibold, the paper's own caption text, and the source (paper, venue, arXiv id). Clicking opens the full-resolution image. |
-| **Paper** (bibliographic entry) | Short name, if the paper has one, in Archivo semibold; title in Archivo medium; authors in STIX with your own name highlighted; venue in STIX italic; marginalia: year, CORE rank or impact factor, link labels named for their destination ("IEEE Xplore", "arXiv", "PDF"). No pills and no icons. |
+| **Paper** (bibliographic entry) | Short name, if the paper has one, in Archivo semibold; title in Archivo medium; a row of tags (venue and standing, "First author", status); authors in STIX with your own name highlighted; venue in STIX italic; marginalia: type and link labels named for their destination ("IEEE Xplore", "arXiv", "PDF"). |
 | **Research map** | A real `<table>` of themes by year. Each cell lists papers as short labels with a mark: ● published or accepted, ○ under review or in preparation. Identity comes from labels, not colour. The legend is always visible. On mobile it reflows to per-theme blocks. |
 | **Links** | Underlined with `text-underline-offset: .2em`. The underline thickens on hover. No arrows. |
 | **Toggle buttons** (publication filter) | Text buttons with `aria-pressed`; the pressed one is underlined. Three options. |
 
-**Banned:** pill badges, rounded cards, icon tiles, emoji icons, stat counters, gradient text or
-backgrounds, glassmorphism, drop shadows, eyebrow labels, middle-dot meta strings, and arrows on
-links.
+**Banned:** rounded cards, icon tiles above headings, emoji icons, gradient text or backgrounds,
+glassmorphism, soft drop shadows, eyebrow labels, and tags that all share one colour. Tags, icons and
+big numbers are allowed because each carries information: a tag's colour says what kind of fact it is,
+and every number is counted from real entries.
 
 ## 8. Motion
 

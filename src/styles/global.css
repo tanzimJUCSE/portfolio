@@ -14,8 +14,24 @@
   --ink-2: oklch(40% 0.02 255);
   --ink-3: oklch(50% 0.016 255);
   --rule: oklch(86% 0.01 230);
-  --accent: oklch(46% 0.105 165);
-  --accent-wash: oklch(92% 0.045 165);
+
+  /* Signal colours. Each has one job; see DESIGN.md §5.
+     green = the owner (links, first author)   blue  = venues
+     amber = standing (impact factor, rank)    rose  = patents */
+  --accent: oklch(47% 0.115 162);
+  --accent-wash: oklch(93% 0.045 162);
+  --blue: oklch(45% 0.16 262);
+  --blue-wash: oklch(94% 0.03 262);
+  --amber: oklch(50% 0.14 48);
+  --amber-wash: oklch(94.5% 0.05 70);
+  --rose: oklch(47% 0.16 18);
+  --rose-wash: oklch(94.5% 0.03 18);
+  --on-accent: #fff;
+
+  /* Brighter versions for large numerals and bars, where 3:1 contrast is enough. */
+  --blue-bright: oklch(50% 0.19 262);
+  --rose-bright: oklch(54% 0.19 18);
+  --amber-bright: oklch(60% 0.17 52);
 
   --sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'STIX Two Text Variable', 'STIX Two Text', 'Times New Roman', Georgia, serif;
@@ -53,8 +69,18 @@
   --ink-2: oklch(80% 0.012 230);
   --ink-3: oklch(70% 0.012 230);
   --rule: oklch(35% 0.012 245);
-  --accent: oklch(78% 0.085 168);
-  --accent-wash: oklch(35% 0.045 168);
+  --accent: oklch(80% 0.1 165);
+  --accent-wash: oklch(34% 0.05 165);
+  --blue: oklch(80% 0.095 262);
+  --blue-wash: oklch(34% 0.065 262);
+  --amber: oklch(82% 0.13 62);
+  --amber-wash: oklch(35% 0.06 55);
+  --rose: oklch(80% 0.095 18);
+  --rose-wash: oklch(34% 0.065 18);
+  --on-accent: oklch(21.5% 0.014 245);
+  --blue-bright: oklch(80% 0.095 262);
+  --rose-bright: oklch(80% 0.095 18);
+  --amber-bright: oklch(82% 0.13 62);
 }
 
 /* No JavaScript: follow the system setting. */
@@ -67,8 +93,18 @@
     --ink-2: oklch(80% 0.012 230);
     --ink-3: oklch(70% 0.012 230);
     --rule: oklch(35% 0.012 245);
-    --accent: oklch(78% 0.085 168);
-    --accent-wash: oklch(35% 0.045 168);
+    --accent: oklch(80% 0.1 165);
+    --accent-wash: oklch(34% 0.05 165);
+    --blue: oklch(80% 0.095 262);
+    --blue-wash: oklch(34% 0.065 262);
+    --amber: oklch(82% 0.13 62);
+    --amber-wash: oklch(35% 0.06 55);
+    --rose: oklch(80% 0.095 18);
+    --rose-wash: oklch(34% 0.065 18);
+    --on-accent: oklch(21.5% 0.014 245);
+    --blue-bright: oklch(80% 0.095 262);
+    --rose-bright: oklch(80% 0.095 18);
+    --amber-bright: oklch(82% 0.13 62);
   }
 }
 
@@ -286,7 +322,20 @@ time,
 }
 
 .section__label {
+  position: relative;
   font-size: var(--t-md);
+}
+
+/* A short accent bar sits on the section rule above each label. */
+.section > .grid:first-child > .section__label::before,
+.section > .grid:first-child > div > .section__label::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--s-4) - 1px);
+  width: 2.75rem;
+  height: 4px;
+  background: var(--accent);
 }
 
 .section__label a {
@@ -325,6 +374,9 @@ time,
 }
 
 .masthead__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-right: auto;
   font-size: 1.0625rem;
   font-weight: 650;
@@ -332,6 +384,35 @@ time,
   letter-spacing: -0.01em;
   text-decoration: none;
   padding-block: var(--s-2);
+}
+
+/* The monogram: the same green square as the favicon. */
+.masthead__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-stretch: 80%;
+  letter-spacing: -0.02em;
+}
+
+/* The CV link in the navigation is a small solid button. */
+.nav-wide a.nav-cv {
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.nav-wide a.nav-cv:hover {
+  text-decoration: none;
+  background: color-mix(in oklch, var(--accent) 86%, var(--ink));
 }
 
 .nav-wide {
@@ -427,8 +508,8 @@ time,
   border-top: 1px solid var(--rule);
 }
 
-/* Eight links need 960px to sit on one line; below that the Menu button takes over. */
-@media (min-width: 960px) {
+/* The full navigation needs 1024px to sit on one line; below that the Menu button takes over. */
+@media (min-width: 1024px) {
   .nav-wide {
     display: block;
   }
@@ -481,31 +562,33 @@ time,
 
 /* ---------------------------------------------------------------- Home: opening */
 
-/* Phone: name with a small portrait beside it, then statement, credentials, links. */
-.opening {
+/* Phone: a small portrait floats beside the name; desktop: portrait at the right edge. */
+.hero {
   margin-top: var(--s-4);
-  grid-template-columns: minmax(0, 1fr) 4.5rem;
-  column-gap: var(--s-4);
-  row-gap: 0;
 }
 
-.opening > * {
-  grid-column: 1 / -1;
+.hero__portrait {
+  float: right;
+  width: 5rem;
+  margin: 0 0.4rem var(--s-3) var(--s-4);
 }
 
-.opening__id {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
-  font-family: var(--sans);
+/* The portrait sits on a solid block of the accent colour. */
+.hero__portrait img {
+  width: 100%;
+  aspect-ratio: 829 / 918;
+  object-fit: cover;
+  background: var(--rule);
+  box-shadow: 0.4rem 0.4rem 0 var(--accent);
 }
 
-.opening__name {
-  font-size: var(--t-md);
-  font-weight: 650;
+.hero__name {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.opening__role {
+.hero__role {
   margin-top: var(--s-1);
   font-family: var(--sans);
   font-size: var(--t-sm);
@@ -514,97 +597,298 @@ time,
 }
 
 .statement {
-  margin-top: var(--s-6);
+  clear: both;
+  margin-top: var(--s-5);
   font-family: var(--sans);
   font-size: var(--t-xl);
   font-stretch: var(--narrow);
-  font-weight: 520;
+  font-weight: 540;
   line-height: 1.04;
   letter-spacing: -0.028em;
   text-wrap: balance;
 }
 
-.opening__portrait {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: start;
+/* Marked phrases in the statement take the accent colour instead of extra weight. */
+.statement strong {
+  font-weight: inherit;
+  color: var(--accent);
 }
 
-.opening__portrait img {
-  width: 100%;
-  aspect-ratio: 829 / 918;
-  object-fit: cover;
-  background: var(--rule);
-}
-
-/* Intro and highlights: quiet text, with the facts worth noticing in bold ink. */
-.opening__intro {
-  grid-row: 3;
-  margin-top: var(--s-5);
-  max-width: 62ch;
+.hero__intro {
+  margin-top: var(--s-4);
+  max-width: 60ch;
   color: var(--ink-2);
 }
 
-.opening__intro strong,
-.feed strong {
+.hero__avail {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  font-family: var(--sans);
+  font-size: var(--t-sm);
+  font-weight: 550;
+  color: var(--accent);
+}
+
+.hero__dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-0.05em);
+}
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) 1.1rem;
+  margin-top: var(--s-5);
+  font-family: var(--sans);
+  font-size: var(--t-sm);
+}
+
+@media (min-width: 900px) {
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    margin-top: var(--s-6);
+  }
+
+  .hero__text {
+    grid-column: 1 / 10;
+    grid-row: 1;
+  }
+
+  .hero__portrait {
+    float: none;
+    grid-column: 10 / 13;
+    grid-row: 1;
+    align-self: start;
+    width: auto;
+    margin: 0 0.9rem 0.9rem 0;
+  }
+
+  .hero__portrait img {
+    box-shadow: 0.9rem 0.9rem 0 var(--accent);
+  }
+
+  .statement {
+    margin-top: var(--s-6);
+  }
+}
+
+/* ---------------------------------------------------------------- Icons, buttons, tags */
+
+.icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* A link with a leading icon: the icon carries the accent colour. */
+.iconlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding-block: 0.3rem;
+  color: var(--ink);
+  text-decoration-color: color-mix(in oklch, currentColor 30%, transparent);
+}
+
+.iconlink .icon {
+  color: var(--accent);
+  font-size: 1.05em;
+}
+
+.iconlink--quiet {
+  margin-left: var(--s-4);
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: var(--t-xs);
+}
+
+/* The one solid button on the site: the CV. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--sans);
+  font-size: var(--t-sm);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.btn:hover {
+  background: color-mix(in oklch, var(--accent) 86%, var(--ink));
+}
+
+.btn__note {
+  font-weight: 450;
+  opacity: 0.85;
+}
+
+/* Tags: small coloured labels. Blue names a venue, amber its standing,
+   green marks the owner's own role, rose a patent, grey a status. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32em 0.55em;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tag--venue {
+  color: var(--blue);
+  background: var(--blue-wash);
+}
+
+.tag--metric {
+  color: var(--amber);
+  background: var(--amber-wash);
+}
+
+.tag--me {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.tag--patent {
+  color: var(--rose);
+  background: var(--rose-wash);
+}
+
+.tag--muted {
+  color: var(--ink-2);
+  background: color-mix(in oklch, var(--rule) 60%, transparent);
+}
+
+/* Venue and standing joined as one two-part tag. */
+.tagpair {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.tagpair .tag:first-child:not(:last-child) {
+  border-radius: 3px 0 0 3px;
+}
+
+.tagpair .tag + .tag {
+  border-radius: 0 3px 3px 0;
+}
+
+.tone-blue {
+  --tone: var(--blue-bright);
+}
+
+.tone-rose {
+  --tone: var(--rose-bright);
+}
+
+.tone-amber {
+  --tone: var(--amber-bright);
+}
+
+.tone-green {
+  --tone: var(--accent);
+}
+
+/* Bold in running text: ink by default, blue when it names a venue. */
+.feed strong,
+.ledger__facts strong,
+.hero__intro strong {
   font-weight: 650;
   color: var(--ink);
 }
 
-/* The few facts a visitor should leave with. Each label links to the full record. */
-.highlights {
-  margin-top: var(--s-4);
-  border-top: 1px solid var(--rule);
+.feed strong.v,
+.ledger__facts strong.v,
+.hero__intro strong.v {
+  color: var(--blue);
 }
 
-.highlights > div {
+/* ---------------------------------------------------------------- Home: the ledger */
+
+/* Three numbers a visitor should leave with, each in its own colour. */
+.ledger {
   display: grid;
-  grid-template-columns: 4.75rem minmax(0, 1fr);
-  column-gap: var(--s-3);
-  align-items: baseline;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5) var(--gap);
+  margin-top: var(--s-6);
 }
 
-.highlights dt {
+.ledger__item {
+  border-top: 4px solid var(--tone);
+  padding-top: var(--s-3);
+}
+
+.ledger__head {
   font-family: var(--sans);
-  font-size: var(--t-xs);
-  color: var(--ink-3);
+  line-height: 1;
 }
 
-.highlights dt a {
-  display: inline-block;
-  padding-block: 0.2rem;
-  color: var(--accent);
-  text-decoration-color: color-mix(in oklch, var(--accent) 45%, transparent);
+.ledger__head a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  text-decoration-color: transparent;
 }
 
-.highlights dd {
+.ledger__head a:hover {
+  text-decoration-color: var(--tone);
+}
+
+.ledger__value {
+  font-size: clamp(2.75rem, 2rem + 2.6vw, 4rem);
+  font-weight: 700;
+  font-stretch: var(--narrow);
+  letter-spacing: -0.03em;
+  color: var(--tone);
+  font-variant-numeric: lining-nums;
+}
+
+.ledger__label {
+  font-size: var(--t-md);
+  font-weight: 650;
+  font-stretch: var(--narrow);
+  color: var(--ink);
+}
+
+.ledger__facts {
+  margin-top: var(--s-3);
   font-size: 1.0625rem;
   line-height: 1.4;
-}
-
-.opening__avail {
-  margin-top: var(--s-3);
-  font-family: var(--sans);
-  font-size: var(--t-sm);
   color: var(--ink-2);
 }
 
-.opening__links {
-  grid-row: 4;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1) var(--s-4);
-  margin-top: var(--s-5);
-  font-family: var(--sans);
-  font-size: var(--t-sm);
-  line-height: 1.5;
+.ledger__facts li + li {
+  margin-top: 0.3rem;
 }
 
-.opening__links a {
-  display: inline-block;
-  padding-block: 0.3rem;
+.ledger__venues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: var(--s-3);
+}
+
+@media (min-width: 900px) {
+  .ledger {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--s-7);
+  }
 }
 
 /* Definition list used for contact details and skills. */
@@ -643,49 +927,6 @@ time,
 @media (min-width: 640px) {
   .facts > div {
     grid-template-columns: 11rem minmax(0, 1fr);
-  }
-}
-
-/* Desktop: statement across nine columns, portrait at the right edge,
-   links as marginalia beside the credentials paragraph. */
-@media (min-width: 900px) {
-  .opening {
-    margin-top: var(--s-6);
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gap);
-  }
-
-  .opening__id {
-    grid-column: 1 / 10;
-    grid-row: 1;
-  }
-
-  .statement {
-    grid-column: 1 / 10;
-    grid-row: 2;
-    margin-top: var(--s-6);
-  }
-
-  .opening__portrait {
-    grid-column: 10 / 13;
-    grid-row: 1 / 4;
-  }
-
-  .opening__links {
-    grid-column: 1 / 4;
-    grid-row: 3;
-    display: block;
-    margin-top: var(--s-6);
-  }
-
-  .opening__links a {
-    padding-block: 0.2rem;
-  }
-
-  .opening__intro {
-    grid-column: 4 / 10;
-    grid-row: 3;
-    margin-top: var(--s-6);
   }
 }
 
@@ -1043,8 +1284,8 @@ time,
 .work__tag {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--s-3);
+  align-items: center;
+  gap: 0.35rem var(--s-3);
   font-family: var(--sans);
   line-height: 1.4;
 }
@@ -1102,7 +1343,7 @@ a.work__short:hover {
 
 @container (min-width: 34rem) {
   .work {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-columns: 11.5rem minmax(0, 1fr);
   }
 
   .work__tag {
@@ -1111,7 +1352,12 @@ a.work__short:hover {
   }
 
   .work__tag > * {
-    display: block;
+    display: flex;
+    width: fit-content;
+  }
+
+  .work__tag > * + * {
+    margin-top: 0.4rem;
   }
 }
 
@@ -1196,14 +1442,14 @@ a.work__short:hover {
 .pick__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 var(--s-4);
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
 }
 
 .pick__name {
-  font-size: var(--t-md);
-  font-weight: 650;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .pick__name a {
@@ -1214,26 +1460,20 @@ a.work__short:hover {
   text-decoration-color: var(--accent);
 }
 
-.pick__venue {
+.pick__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s-3);
+  gap: 0.4rem;
+}
+
+.pick__title {
+  margin-top: var(--s-2);
   font-family: var(--sans);
-  font-size: var(--t-sm);
+  font-size: 1rem;
+  font-stretch: 96%;
+  line-height: 1.35;
   color: var(--ink-2);
-}
-
-.pick__venue strong {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.pick__brief {
-  margin-top: var(--s-1);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  color: var(--ink-2);
-  max-width: 60ch;
+  max-width: 62ch;
 }
 
 .pick__meta {
@@ -1306,7 +1546,7 @@ a.work__short:hover {
   line-height: 0.9;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--ink);
+  color: var(--accent);
 }
 
 @media (min-width: 900px) {
@@ -1352,6 +1592,13 @@ a.work__short:hover {
 
 .bib__short {
   font-weight: 700;
+}
+
+.bib__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: var(--s-2);
 }
 
 .bib__authors {

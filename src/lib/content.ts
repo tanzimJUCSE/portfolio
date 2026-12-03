@@ -47,8 +47,11 @@ export interface SiteData {
   cv: string;
   tagline: string;
   intro: string;
-  /** The few facts a visitor should leave with: label, one line, and where to read more. */
-  highlights: { label: string; text: string; link: string }[];
+  /**
+   * The numbers a visitor should leave with. `count` names a live count (papers, patents, awards…);
+   * `value` is a number typed by hand when there is no live count. `text` holds one fact per line.
+   */
+  highlights: { label: string; count: string; value: string; text: string; link: string }[];
   availability: string;
   bio: string;
   interests: string[];
@@ -319,9 +322,15 @@ function buildSite(): SiteData {
     highlights: list(raw.highlights)
       .map((entry) => {
         const item = record(entry);
-        return { label: str(item.label), text: str(item.text), link: str(item.link) };
+        return {
+          label: str(item.label),
+          count: str(item.count),
+          value: str(item.value),
+          text: str(item.text),
+          link: str(item.link),
+        };
       })
-      .filter((item) => item.text),
+      .filter((item) => item.label || item.text),
     availability: str(raw.availability),
     bio: str(raw.bio),
     interests: strList(raw.interests),
@@ -554,6 +563,60 @@ export const selectedWork = publications
 export const isFirstAuthor = (pub: Publication) =>
   pub.authors.trim().toLowerCase().startsWith(site.name.toLowerCase());
 
+/** The standing of a paper's venue as a short label, e.g. "CORE A*" or "IF 8.7". */
+export const metric = (pub: Publication) =>
+  pub.coreRank ? `CORE ${pub.coreRank}` : pub.impactFactor ? `IF ${pub.impactFactor}` : '';
+
+/** The venues of the featured papers, each once, with their standing. Shown in the home page ledger. */
+export const featuredVenues = selectedWork
+  .map((pub) => ({ name: pub.venueShort || pub.venue, metric: metric(pub) }))
+  .filter((venue, index, all) => venue.name && all.findIndex((other) => other.name === venue.name) === index);
+
+/* --------------------------------------------------------------------------
+   The ledger: the numbers on the home page
+   -------------------------------------------------------------------------- */
+
+export type Tone = 'blue' | 'rose' | 'amber' | 'green';
+
+export interface LedgerItem {
+  value: string;
+  label: string;
+  lines: string[];
+  link: string;
+  tone: Tone;
+  /** Show the featured venues under this entry. */
+  venues: boolean;
+}
+
+const counts: Record<string, number> = {
+  papers: publishedWork.length,
+  'first-author': publishedWork.filter(isFirstAuthor).length,
+  patents: patents.length,
+  awards: awards.length,
+  talks: talks.reduce((total, group) => total + group.appearances.length, 0),
+};
+
+const TONES: Record<string, Tone> = { papers: 'blue', 'first-author': 'blue', patents: 'rose', awards: 'amber', talks: 'green' };
+const TONE_ORDER: Tone[] = ['blue', 'rose', 'amber', 'green'];
+
+/** Replaces {papers}, {firstAuthor}, {patents}, {awards} and {talks} with live counts. */
+const fillCounts = (text: string) =>
+  text.replace(/\{(papers|firstAuthor|patents|awards|talks)\}/g, (_, key: string) =>
+    String(counts[key === 'firstAuthor' ? 'first-author' : key] ?? '')
+  );
+
+export const ledger: LedgerItem[] = site.highlights.map((item, index) => ({
+  value: item.count && counts[item.count] !== undefined ? String(counts[item.count]) : item.value,
+  label: item.label,
+  lines: item.text
+    .split(/\n+/)
+    .map((line) => fillCounts(line.trim()))
+    .filter(Boolean),
+  link: item.link,
+  tone: TONES[item.count] ?? TONE_ORDER[index % TONE_ORDER.length],
+  venues: item.count === 'papers',
+}));
+
 /* --------------------------------------------------------------------------
    Short text with emphasis, and dated updates
    -------------------------------------------------------------------------- */
@@ -561,12 +624,34 @@ export const isFirstAuthor = (pub: Publication) =>
 const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Venue names known from the publication list, plus the words that mark a venue. */
+const venuePattern = new RegExp(
+  [
+    ...new Set(publications.map((pub) => pub.venueShort).filter((name) => name.length > 2)),
+  ]
+    .map(escapeRegex)
+    .concat(['Transactions', 'Symposium', 'Conference', 'Journal', 'Workshop'])
+    .join('|'),
+  'i'
+);
+
+/** A bolded phrase that names a venue ("IEEE CARS 2026") is coloured as one; awards are not. */
+const namesVenue = (phrase: string) => venuePattern.test(phrase) && !/fellow|competition|thesis|camp/i.test(phrase);
+
 /**
  * Turns `**phrase**` into bold text and escapes everything else, so the few words
  * that matter can be marked in the CMS without allowing arbitrary HTML.
+ * Bolded venue names get the venue colour automatically.
  */
 export function inline(value: string): string {
-  return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return value
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, index) =>
+      index % 2 ? `<strong${namesVenue(part) ? ' class="v"' : ''}>${escapeHtml(part)}</strong>` : escapeHtml(part)
+    )
+    .join('');
 }
 
 /** The same text with the `**` markers removed, for feeds and descriptions. */

@@ -1,14 +1,25 @@
 ---
 /* A full bibliographic entry, as on the publications page. */
 import Authors from './Authors.astro';
-import { STATUS_LABELS, TYPE_LABELS, linkLabel, subtitle, themeOf, type Publication } from '../lib/content';
+import VenueTag from './VenueTag.astro';
+import {
+  STATUS_LABELS,
+  TYPE_LABELS,
+  isFirstAuthor,
+  linkLabel,
+  metric,
+  subtitle,
+  themeOf,
+  type Publication,
+} from '../lib/content';
 
 interface Props {
   pub: Publication;
   showSummary?: boolean;
 }
 
-const { pub, showSummary = true } = Astro.props;
+// The bibliography stays factual: summaries are shown only where a page asks for them.
+const { pub, showSummary = false } = Astro.props;
 const linkable = pub.link !== '' && !pub.restricted;
 const theme = themeOf(pub.theme);
 const rest = subtitle(pub);
@@ -28,6 +39,12 @@ const rest = subtitle(pub);
         )
       }
     </h3>
+    <p class="bib__tags">
+      <VenueTag venue={pub.venueShort || pub.venue} metric={metric(pub)} />
+      {isFirstAuthor(pub) && <span class="tag tag--me">First author</span>}
+      {pub.status !== 'published' && <span class="tag tag--muted">{STATUS_LABELS[pub.status]}</span>}
+      {pub.note && <span class="tag tag--muted">{pub.note}</span>}
+    </p>
     <Authors class="bib__authors" authors={pub.authors} />
     {pub.venue && <p class="bib__venue">{pub.venue}, <span class="num">{pub.year}</span></p>}
     {showSummary && pub.summary && <p class="bib__summary">{pub.summary}</p>}
@@ -35,11 +52,7 @@ const rest = subtitle(pub);
 
   <div class="bib__aside">
     <span>{TYPE_LABELS[pub.type]}</span>
-    {pub.status !== 'published' && <span class="bib__status">{STATUS_LABELS[pub.status]}</span>}
-    {pub.coreRank && <span>CORE {pub.coreRank}</span>}
-    {pub.impactFactor && <span>Impact factor {pub.impactFactor}</span>}
     {pub.restricted && <span>Distribution restricted</span>}
-    {pub.note && <span>{pub.note}</span>}
     {
       linkable && (
         <a class="link" href={pub.link} target="_blank" rel="noopener">
@@ -56,7 +69,7 @@ const rest = subtitle(pub);
     }
     {
       theme && (
-        <a class="bib__theme" href={`/#${theme.key}`}>
+        <a class="bib__theme" href={`/research/#${theme.key}`}>
           {theme.title}
         </a>
       )
